@@ -44,7 +44,7 @@ export const saveRecurringExpenseSchema = z.object({
     expenseConceptId: z.string().uuid().nullish(),
     locationId: z.string().uuid().nullish(),
     businessLineId: z.string().uuid().nullish(),
-    /** El área interna que consume el gasto; lo heredan los gastos que genera. */
+    /** El área interna que consume el gasto (plan de Departamentos). */
     departmentId: z.string().uuid().nullish(),
     /** De dónde se piensa pagar; solo para el saldo proyectado. */
     bankAccountId: z.string().uuid().nullish(),
