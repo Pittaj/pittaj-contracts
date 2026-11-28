@@ -22,6 +22,8 @@ export interface OperatorListItemResponse {
     readonly userId: string | null;
     /** Ids de roles RBAC asignados; de ahí salen los permisos efectivos. */
     readonly roleIds: readonly string[];
+    /** Plan de Departamentos, D3: el área del operador. `null` = sin departamento. */
+    readonly departmentId?: string | null;
     readonly createdAt?: string;
     readonly updatedAt?: string;
 }

@@ -19,6 +19,11 @@ export const getBitacoraSchema = z.object({
     instalacionId: z.string().max(100).optional(),
     companyId: z.string().uuid().optional(),
     locationId: z.string().uuid().optional(),
+    /**
+     * Plan de Departamentos, D3: el área de **quien lo hizo** (usuario o operador), con el
+     * departamento que tiene hoy, no el que tenía cuando lo hizo.
+     */
+    departmentId: z.string().uuid().optional(),
     tipo: z.string().max(60).optional(),
     operacion: z.enum([...OPERACIONES_DE_BITACORA, 'otra']).optional(),
     desde: z.string().datetime({ offset: true }).optional(),

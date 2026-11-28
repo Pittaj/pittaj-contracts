@@ -57,6 +57,8 @@ export interface OperatorResponse {
 
     /** Ids de los roles RBAC asignados (tabla hija; '[]' = sin roles). */
     readonly roleIds: readonly string[];
+    /** Plan de Departamentos, D3: el área del operador. `null` = sin departamento. */
+    readonly departmentId?: string | null;
 
     /**
      * Alcance del operador (F7): sucursales y líneas que ve en este equipo. Vacío = todas.
