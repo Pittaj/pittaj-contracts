@@ -2,7 +2,7 @@
  * @fileoverview El departamento de un gasto: el área interna que lo consumió.
  * @module Contracts/Department
  *
- * Ver docs `producto/plan-departamentos.md`. Un departamento es un **área interna**
+ * Ver docs `historico/2026-11-departamentos.md`. Un departamento es un **área interna**
  * (Administración, Producción, Reparto), del lado del gasto. No es una categoría de producto ni
  * una línea de negocio.
  *
