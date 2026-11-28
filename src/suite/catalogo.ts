@@ -161,6 +161,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'conceptos-de-gasto', nombre: 'Conceptos de gasto' },
             { ruta: 'reportes/por-periodo', nombre: 'Compras por Período' },
             { ruta: 'reportes/gastos-por-concepto', nombre: 'Gastos por concepto' },
+            { ruta: 'reportes/gastos-por-departamento', nombre: 'Gastos por departamento' },
             { ruta: 'reportes/por-proveedor', nombre: 'Por Proveedor' },
             { ruta: 'reportes/por-producto', nombre: 'Por Producto' },
             { ruta: 'configuracion/condiciones-pago', nombre: 'Condiciones de Pago' },

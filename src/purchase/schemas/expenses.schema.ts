@@ -30,6 +30,8 @@ export const getExpensesSchema = z.object({
     locationId: z.string().uuid().optional(),
     businessLineId: z.string().uuid().optional(),
     expenseConceptId: z.union([z.string().uuid(), z.literal(SIN_CONCEPTO)]).optional(),
+    /** Plan de Departamentos · un UUID, o `NONE` para «Sin departamento». */
+    departmentId: z.union([z.string().uuid(), z.literal(SIN_CONCEPTO)]).optional(),
     /** Folio, proveedor, folio del comprobante. */
     search: z.string().trim().max(100).optional(),
     /**
@@ -58,3 +60,13 @@ export const getExpensesByConceptSchema = z.object({
 });
 
 export type GetExpensesByConceptQuery = z.infer<typeof getExpensesByConceptSchema>;
+
+/**
+ * GET /api/purchases/expenses/by-department (plan de Departamentos, D4). Los mismos meses y ejes
+ * que el reporte por concepto, y además el concepto: «¿cuánto gasta Producción en gas?».
+ */
+export const getExpensesByDepartmentSchema = getExpensesByConceptSchema.extend({
+    expenseConceptId: z.union([z.string().uuid(), z.literal(SIN_CONCEPTO)]).optional(),
+});
+
+export type GetExpensesByDepartmentQuery = z.infer<typeof getExpensesByDepartmentSchema>;

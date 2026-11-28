@@ -20,11 +20,14 @@ import type {
     AvisoDeGasto,
     ExpenseByConceptResponse,
     ExpenseByConceptRow,
+    ExpenseByDepartmentResponse,
+    ExpenseByDepartmentRow,
     ExpenseRowResponse,
     ExpensesSummary,
 } from './responses/ExpensesResponse.js';
 import { MAX_MESES_DEL_REPORTE, SIN_CONCEPTO } from './schemas/expenses.schema.js';
 import { diasDeAtraso, saldoDeDocumento } from './cuentasPorPagar.js';
+import { SIN_DEPARTAMENTO } from '../department/departamentoDelGasto.js';
 
 const r2 = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
 const r1 = (n: number): number => Math.round((n + Number.EPSILON) * 10) / 10;
@@ -95,12 +98,16 @@ export interface RenglonDeGasto {
     readonly conceptoId: string | null;
     /** Ya resuelta. */
     readonly lineaId: string | null;
+    /** Plan de Departamentos. Ausente = sin departamento. */
+    readonly departamentoId?: string | null;
     /** Subtotal − descuento. */
     readonly base: number;
 }
 
 export interface FiltroDeLista extends FiltroDeGasto {
     readonly expenseConceptId?: string | null;
+    /** Plan de Departamentos · un id, o `SIN_CONCEPTO` (`NONE`) para «Sin departamento». */
+    readonly departmentId?: string | null;
     readonly search?: string | null;
 }
 
@@ -141,7 +148,11 @@ export function armarListaDeGastos(
                 (!filtro.expenseConceptId ||
                     (filtro.expenseConceptId === SIN_CONCEPTO
                         ? r.conceptoId === null
-                        : r.conceptoId === filtro.expenseConceptId))
+                        : r.conceptoId === filtro.expenseConceptId)) &&
+                (!filtro.departmentId ||
+                    (filtro.departmentId === SIN_CONCEPTO
+                        ? !r.departamentoId
+                        : r.departamentoId === filtro.departmentId))
         );
         if (suyos.length === 0) continue;
 
@@ -218,6 +229,117 @@ export interface PartidaDeGasto {
     readonly locationId: string | null;
     readonly importe: number;
     readonly origen: 'COMPRA' | 'CAJA';
+    /** Plan de Departamentos. Ausente = sin departamento (partidas anteriores). */
+    readonly departamentoId?: string | null;
+}
+
+/** Lo que el reporte necesita de cada departamento del catálogo. */
+export interface DepartamentoDelReporte {
+    readonly id: string;
+    readonly name: string;
+}
+
+/**
+ * Departamento × mes (plan de Departamentos, D4), con el desglose por concepto de cada área.
+ *
+ * - Lo que no tiene departamento, o nombra uno que ya no está en el catálogo, cae en «Sin
+ *   departamento».
+ * - Filtra por sucursal y línea (el alcance) y, si se pide, por concepto (`SIN_CONCEPTO` = Otros
+ *   gastos). El escritorio lleva el espejo en `ReporteDeGastos.PorDepartamento`, con los mismos casos.
+ */
+export function armarGastosPorDepartamento(
+    partidas: readonly PartidaDeGasto[],
+    meses: readonly string[],
+    departamentos: readonly DepartamentoDelReporte[],
+    conceptos: readonly ConceptoDelReporte[],
+    filtro: FiltroDeGasto & { readonly expenseConceptId?: string | null } = {}
+): ExpenseByDepartmentResponse {
+    const catalogo = new Map(departamentos.map((d) => [d.id, d]));
+    const deConceptos = new Map(conceptos.filter((c) => !c.isSystem).map((c) => [c.id, c]));
+    const nombreOtros = conceptos.find((c) => c.isSystem)?.name ?? OTROS_GASTOS.nombre;
+    const indice = new Map(meses.map((m, i) => [m, i]));
+    const ceros = () => meses.map(() => 0);
+
+    const filas = new Map<string, { importes: number[]; conceptos: Map<string, number[]> }>();
+    let deCaja = 0;
+    for (const p of partidas) {
+        const i = indice.get(p.fecha.slice(0, 7));
+        if (i === undefined || !pasa(filtro, p.locationId, p.lineaId)) continue;
+        const concepto = p.conceptoId && deConceptos.has(p.conceptoId) ? p.conceptoId : '';
+        if (filtro.expenseConceptId && (filtro.expenseConceptId === SIN_CONCEPTO ? concepto !== '' : concepto !== filtro.expenseConceptId)) continue;
+        const clave = p.departamentoId && catalogo.has(p.departamentoId) ? p.departamentoId : '';
+        const fila = filas.get(clave) ?? { importes: ceros(), conceptos: new Map<string, number[]>() };
+        fila.importes[i]! += p.importe;
+        const porConcepto = fila.conceptos.get(concepto) ?? ceros();
+        porConcepto[i]! += p.importe;
+        fila.conceptos.set(concepto, porConcepto);
+        filas.set(clave, fila);
+        if (p.origen === 'CAJA') deCaja += p.importe;
+    }
+
+    const totales = meses.map((_, i) => r2([...filas.values()].reduce((s, f) => s + f.importes[i]!, 0)));
+    const total = r2(totales.reduce((s, t) => s + t, 0));
+    const ultimo = meses.length - 1;
+    const totalDelUltimo = totales[ultimo] ?? 0;
+
+    const armadas: ExpenseByDepartmentRow[] = [...filas.entries()].map(([clave, f]) => {
+        const redondos = f.importes.map(r2);
+        const suma = r2(redondos.reduce((s, x) => s + x, 0));
+        const desglose = [...f.conceptos.entries()]
+            .map(([c, imp]) => ({
+                conceptId: c || null,
+                nombre: c ? deConceptos.get(c)!.name : nombreOtros,
+                importes: imp.map(r2),
+            }))
+            .sort((a, b) => b.importes.reduce((s, x) => s + x, 0) - a.importes.reduce((s, x) => s + x, 0) || a.nombre.localeCompare(b.nombre));
+        return {
+            departmentId: clave || null,
+            nombre: clave ? catalogo.get(clave)!.name : SIN_DEPARTAMENTO,
+            importes: redondos,
+            total: suma,
+            cambioPercent: ultimo > 0 ? cambio(redondos[ultimo - 1]!, redondos[ultimo]!) : null,
+            participacionPercent:
+                totalDelUltimo > 0.009
+                    ? r1(((redondos[ultimo] ?? 0) / totalDelUltimo) * 100)
+                    : total > 0.009
+                      ? r1((suma / total) * 100)
+                      : 0,
+            conceptos: desglose,
+        };
+    });
+    // Las áreas de mayor a menor; «Sin departamento» siempre al final, para que se vea como lo que falta.
+    armadas.sort((a, b) =>
+        a.departmentId === null ? 1 : b.departmentId === null ? -1 : b.total - a.total || a.nombre.localeCompare(b.nombre)
+    );
+
+    let masSubio: ExpenseByDepartmentResponse['masSubio'] = null;
+    if (ultimo > 0) {
+        for (const f of armadas) {
+            if (f.departmentId === null || f.cambioPercent === null || f.cambioPercent <= 0) continue;
+            if (!masSubio || f.cambioPercent > masSubio.cambioPercent) {
+                masSubio = {
+                    departmentId: f.departmentId,
+                    nombre: f.nombre,
+                    cambioPercent: f.cambioPercent,
+                    diferencia: r2(f.importes[ultimo]! - f.importes[ultimo - 1]!),
+                };
+            }
+        }
+    }
+    const sin = armadas.find((f) => f.departmentId === null);
+    const sinDepartamentoUltimo = sin?.importes[ultimo] ?? 0;
+    return {
+        meses: [...meses],
+        filas: armadas,
+        totales,
+        total,
+        cambioPercent: ultimo > 0 ? cambio(totales[ultimo - 1]!, totales[ultimo]!) : null,
+        masSubio,
+        sinDepartamentoUltimo,
+        conDepartamentoPercent: totalDelUltimo > 0.009 ? r1(((totalDelUltimo - sinDepartamentoUltimo) / totalDelUltimo) * 100) : 0,
+        conceptosSinDepartamento: (sin?.conceptos ?? []).slice(0, 3).map((c) => c.nombre),
+        deCaja: r2(deCaja),
+    };
 }
 
 /** Lo que el reporte necesita saber de cada concepto del catálogo. */
