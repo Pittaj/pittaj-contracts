@@ -99,6 +99,48 @@ export interface AvisoDeGasto {
     readonly desde: string;
 }
 
+/** Lo de un concepto dentro de un departamento: el desglose al tocar una celda. */
+export interface ConceptoDelDepartamento {
+    /** `null` = Otros gastos. */
+    readonly conceptId: string | null;
+    readonly nombre: string;
+    /** Uno por mes, en el orden de `meses`. */
+    readonly importes: readonly number[];
+}
+
+/** Una fila del reporte por departamento: un área a lo largo de los meses. */
+export interface ExpenseByDepartmentRow {
+    /** `null` = Sin departamento. */
+    readonly departmentId: string | null;
+    readonly nombre: string;
+    readonly importes: readonly number[];
+    readonly total: number;
+    /** Último mes contra el anterior. `null` si hay un solo mes o el anterior fue cero. */
+    readonly cambioPercent: number | null;
+    /** Qué parte del último mes es este departamento. */
+    readonly participacionPercent: number;
+    /** De mayor a menor en el total del rango. */
+    readonly conceptos: readonly ConceptoDelDepartamento[];
+}
+
+/** GET /api/purchases/expenses/by-department (plan de Departamentos, D4) */
+export interface ExpenseByDepartmentResponse {
+    readonly meses: readonly string[];
+    readonly filas: readonly ExpenseByDepartmentRow[];
+    readonly totales: readonly number[];
+    readonly total: number;
+    readonly cambioPercent: number | null;
+    /** El departamento que más subió del penúltimo al último mes (sin contar «Sin departamento»). */
+    readonly masSubio: { readonly departmentId: string; readonly nombre: string; readonly cambioPercent: number; readonly diferencia: number } | null;
+    /** Del último mes, cuánto no tiene departamento. */
+    readonly sinDepartamentoUltimo: number;
+    /** Del último mes, qué parte sí tiene departamento (0–100). */
+    readonly conDepartamentoPercent: number;
+    /** Los conceptos que más pesan en «Sin departamento», para saber a cuál ponerle uno por omisión. */
+    readonly conceptosSinDepartamento: readonly string[];
+    readonly deCaja: number;
+}
+
 /** GET /api/purchases/expenses/by-concept */
 export interface ExpenseByConceptResponse {
     /** `YYYY-MM`, en orden. */
