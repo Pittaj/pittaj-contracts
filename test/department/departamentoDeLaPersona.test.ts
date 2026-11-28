@@ -33,3 +33,11 @@ describe('departamento de la persona', () => {
         expect(getBitacoraSchema.parse({ departmentId: DEP }).departmentId).toBe(DEP);
     });
 });
+
+describe('departamento en la póliza (D5)', () => {
+    it('la partida manual lo acepta', async () => {
+        const { journalLineSchema } = await import('../../src/accounting/schemas/postJournalEntry.schema');
+        const r = journalLineSchema.parse({ ledgerAccountId: DEP, debit: 10, departmentId: DEP });
+        expect(r.departmentId).toBe(DEP);
+    });
+});
