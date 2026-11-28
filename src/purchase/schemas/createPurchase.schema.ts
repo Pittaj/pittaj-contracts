@@ -32,6 +32,7 @@ import { fechaCivilSchema } from '../../shared/fechas.js';
 import { z } from 'zod';
 import { businessLineRefSchema } from '../../business-line/schemas/createBusinessLine.schema.js';
 import { expenseConceptRefSchema } from '../../expense-concept/schemas/expenseConcept.schema.js';
+import { departmentRefSchema } from '../../department/departamentoDelGasto.js';
 import { PURCHASE_LINE_ORIGINS } from '../purchaseLineOrigin.js';
 import { PURCHASE_KINDS } from './getPurchases.schema.js';
 import { fechaCivilEntranteSchema } from '../../shared/fechas.js';
@@ -123,6 +124,13 @@ export const purchaseLineInputSchema = z
          * «Sin línea».
          */
         businessLineId: businessLineRefSchema,
+
+        /**
+         * Departamento del renglón de gasto: el área interna que lo consumió (plan de
+         * Departamentos). Ausente = el del concepto (`departamentoDelGasto`); `null` = «Sin
+         * departamento», elegido a propósito. En un renglón de mercancía se ignora.
+         */
+        departmentId: departmentRefSchema,
 
         /**
          * Marca de procedencia (2026-09-22). Quien captura a mano no la manda: la nube pone

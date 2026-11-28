@@ -17,6 +17,8 @@ export interface ExpenseConceptResponse {
     /** Código de la cuenta de gasto (`601-03`). Se resuelve contra el libro de cada empresa. */
     readonly ledgerAccountCode: string;
     readonly businessLineId: string | null;
+    /** Departamento por omisión de los renglones con este concepto (plan de Departamentos). */
+    readonly defaultDepartmentId: string | null;
     readonly offeredAtCash: boolean;
     /**
      * Del sistema: «Otros gastos», donde cae lo que no tiene concepto. No se borra, no se

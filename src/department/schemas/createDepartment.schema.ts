@@ -1,10 +1,11 @@
 /**
  * @fileoverview Zod schemas para crear/actualizar un departamento.
  *
- * Departamento = unidad organizativa del tenant (catálogo simple,
- * hermano de Empresas/Sucursales en la app Organización).
- * No existe modelo desktop todavía; la web define el contrato
- * y desktop lo replicará (nombre único por tenant, case-insensitive).
+ * Departamento = **área interna** del negocio (Administración, Producción, Reparto), para saber
+ * cuánto gasta cada una. Va en los renglones de gasto, en el gasto de caja y en los gastos
+ * recurrentes; el concepto de gasto lo propone. No es una categoría de producto ni una línea de
+ * negocio. Ver docs `producto/plan-departamentos.md`. Nombre único por tenant, sin distinguir
+ * mayúsculas.
  *
  * @module Contracts/Department
  */

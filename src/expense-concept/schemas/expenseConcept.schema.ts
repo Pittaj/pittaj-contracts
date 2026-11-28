@@ -21,6 +21,7 @@
 import { z } from 'zod';
 import { syncPushRequestSchema, syncPullRequestSchema } from '../../sync/index.js';
 import { businessLineRefSchema } from '../../business-line/schemas/createBusinessLine.schema.js';
+import { departmentRefSchema } from '../../department/departamentoDelGasto.js';
 
 /**
  * Grupo del concepto en «Mostrar todos» (desvío E). Es solo para encontrarlo: la cuenta la decide
@@ -79,6 +80,12 @@ const baseExpenseConceptFields = {
     ledgerAccountCode: ledgerAccountCodeSchema,
     /** Línea de negocio por omisión; `null` = la del proveedor o la de la sucursal. */
     businessLineId: businessLineRefSchema,
+    /**
+     * Departamento por omisión (plan de Departamentos, D-2): el área que consume este concepto
+     * (Gas LP → Producción). Lo toman los renglones que no eligen otro. `null` = sin departamento.
+     * Ausente en un push de un cliente viejo = se conserva el que había.
+     */
+    defaultDepartmentId: departmentRefSchema,
     /** Se ofrece en la caja al registrar un gasto de caja (F6.7). */
     offeredAtCash: z.boolean().optional().default(false),
     /** Grupo en «Mostrar todos» (E1). */

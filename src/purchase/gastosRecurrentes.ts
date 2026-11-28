@@ -44,6 +44,8 @@ export const saveRecurringExpenseSchema = z.object({
     expenseConceptId: z.string().uuid().nullish(),
     locationId: z.string().uuid().nullish(),
     businessLineId: z.string().uuid().nullish(),
+    /** El área interna que consume el gasto (plan de Departamentos). */
+    departmentId: z.string().uuid().nullish(),
     /** De dónde se piensa pagar; solo para el saldo proyectado. */
     bankAccountId: z.string().uuid().nullish(),
     /** Aproximado: solo alimenta el saldo proyectado; lo real es lo que llegue. */
@@ -115,6 +117,7 @@ export interface RecurringExpenseResponse {
     readonly expenseConceptId: string | null;
     readonly locationId: string | null;
     readonly businessLineId: string | null;
+    readonly departmentId: string | null;
     readonly bankAccountId: string | null;
     readonly amount: number;
     readonly currency: string;
@@ -308,6 +311,8 @@ export interface RecurringExpenseSyncDto {
     readonly expenseConceptId: string | null;
     readonly locationId: string | null;
     readonly businessLineId: string | null;
+    /** Opcional para no romper a un escritorio viejo: si no viene, la nube conserva el que tenía. */
+    readonly departmentId?: string | null;
     readonly bankAccountId: string | null;
     readonly amount: number;
     readonly currency: string;
