@@ -89,6 +89,8 @@ export const addCashMovementSchema = z
         description: z.string().max(LIMITS.MAX_MOVEMENT_DESCRIPTION).nullable().optional(),
         /** Concepto de gasto (F6.7). Solo en un gasto de caja; nulo = Otros gastos. */
         expenseConceptId: z.string().uuid().nullable().optional(),
+        /** El área que consumió el gasto de caja (plan de Departamentos). Solo con motivo «Gasto». */
+        departmentId: z.string().uuid().nullable().optional(),
         /**
          * E2 · La cuenta de efectivo del otro lado: la caja fuerte o la caja chica a la que va un
          * retiro, o de la que viene el cambio.
@@ -100,6 +102,10 @@ export const addCashMovementSchema = z
     .refine((m) => !m.expenseConceptId || (m.reason === 'EXPENSE' && m.type === 'CASH_OUT'), {
         message: 'El concepto de gasto solo va en una salida de caja con motivo «Gasto».',
         path: ['expenseConceptId'],
+    })
+    .refine((m) => !m.departmentId || (m.reason === 'EXPENSE' && m.type === 'CASH_OUT'), {
+        message: 'El departamento solo va en una salida de caja con motivo «Gasto».',
+        path: ['departmentId'],
     })
     // E0 · A mano solo lo que no tiene documento: el pago al proveedor se registra como pago, el
     // abono como abono. Y `DEPOSIT` ya no: decía dos cosas con asientos opuestos.

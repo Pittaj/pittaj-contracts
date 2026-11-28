@@ -28,6 +28,11 @@ export interface CashMovementPrimitives {
    */
   readonly expenseConceptId?: string | null;
   /**
+   * El área interna que consumió el gasto de caja (plan de Departamentos). Solo con motivo
+   * `EXPENSE`. Opcional como el concepto: si un push no trae la llave, la nube conserva el que tenía.
+   */
+  readonly departmentId?: string | null;
+  /**
    * E2 de plan-efectivo · La cuenta de Bancos del otro lado: a dónde fue un retiro (caja fuerte,
    * caja chica, «en manos de») o de dónde vino el cambio. Nulo en lo demás y en el histórico.
    */
