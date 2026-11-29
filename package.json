@@ -265,10 +265,6 @@
       "types": "./src/system-health/index.ts",
       "import": "./dist/system-health/index.js"
     },
-    "./kb-article": {
-      "types": "./src/kb-article/index.ts",
-      "import": "./dist/kb-article/index.js"
-    },
     "./announcement": {
       "types": "./src/announcement/index.ts",
       "import": "./dist/announcement/index.js"
