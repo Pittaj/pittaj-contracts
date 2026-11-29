@@ -73,7 +73,6 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'reportes/resultado', nombre: 'Resultado diario' },
             { ruta: 'reportes/export-fiscal', nombre: 'Exportar a facturación' },
             { ruta: 'cajas', nombre: 'Cajas Registradoras' },
-            { ruta: 'cajeros', nombre: 'Cajeros' },
             { ruta: 'configuracion/perifericos', nombre: 'Periféricos' },
             { ruta: 'configuracion/general', nombre: 'General' },
         ],
@@ -254,6 +253,8 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
         modulos: [
             { ruta: 'inicio', nombre: 'Inicio' },
             { ruta: 'usuarios', nombre: 'Usuarios' },
+            // Antes «Cajeros» en Trastienda (2026-11-29): el mismo nombre y lugar que en el escritorio.
+            { ruta: 'operadores', nombre: 'Operadores' },
             { ruta: 'roles', nombre: 'Roles' },
             { ruta: 'permisos', nombre: 'Permisos' },
             { ruta: 'empresas', nombre: 'Empresas' },

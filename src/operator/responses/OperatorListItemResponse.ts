@@ -24,6 +24,12 @@ export interface OperatorListItemResponse {
     readonly roleIds: readonly string[];
     /** Plan de Departamentos, D3: el área del operador. `null` = sin departamento. */
     readonly departmentId?: string | null;
+    /** Sucursales donde trabaja. Vacío = todas. */
+    readonly locationIds: readonly string[];
+    /** Líneas de negocio que ve. Vacío = todas. */
+    readonly businessLineIds: readonly string[];
+    /** Para la edición con concurrencia optimista. */
+    readonly version: number;
     readonly createdAt?: string;
     readonly updatedAt?: string;
 }
