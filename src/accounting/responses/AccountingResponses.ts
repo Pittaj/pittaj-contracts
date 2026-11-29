@@ -191,6 +191,8 @@ export interface JournalLineResponse {
     readonly locationId: string | null;
     /** Línea de negocio (giro) como dimensión; null = «Sin línea» o cuenta de balance. */
     readonly businessLineId?: string | null;
+    /** Plan de Departamentos, D5: el área del cargo de gasto; null = sin departamento. */
+    readonly departmentId?: string | null;
 }
 
 /** Referencia al CFDI que ampara la operación. Es la trazabilidad que pide el SAT. */

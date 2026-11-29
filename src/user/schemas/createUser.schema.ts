@@ -157,6 +157,9 @@ export const CreateUserSchema = z.object({
    * el usuario existe pero no puede entrar a la web.
    */
   acceso: accesoWebSchema.optional(),
+
+  /** Plan de Departamentos, D3: el área de la persona. Solo un dato: no limita lo que ve. */
+  departmentId: z.string().uuid().nullable().optional(),
 });
 
 /**

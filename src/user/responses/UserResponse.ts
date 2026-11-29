@@ -97,4 +97,7 @@ export interface UserResponse {
    * Versión para optimistic locking.
    */
   readonly version: number;
+
+  /** Plan de Departamentos, D3. `null` = sin departamento. */
+  readonly departmentId?: string | null;
 }

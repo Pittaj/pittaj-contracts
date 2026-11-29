@@ -22,6 +22,8 @@ export const journalLineSchema = z
         locationId: z.string().max(36).nullable().optional(),
         /** Línea de negocio: solo en cuentas de resultados; en balance se ignora. */
         businessLineId: z.string().uuid().nullable().optional(),
+        /** Plan de Departamentos, D5: tercera dimensión, como la línea. */
+        departmentId: z.string().uuid().nullable().optional(),
     })
     .refine((l) => (l.debit > 0) !== (l.credit > 0), {
         message: 'Cada partida carga o abona, no las dos ni ninguna',

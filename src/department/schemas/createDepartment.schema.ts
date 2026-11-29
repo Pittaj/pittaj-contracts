@@ -4,7 +4,7 @@
  * Departamento = **área interna** del negocio (Administración, Producción, Reparto), para saber
  * cuánto gasta cada una. Va en los renglones de gasto, en el gasto de caja y en los gastos
  * recurrentes; el concepto de gasto lo propone. No es una categoría de producto ni una línea de
- * negocio. Ver docs `producto/plan-departamentos.md`. Nombre único por tenant, sin distinguir
+ * negocio. Ver docs `historico/2026-11-departamentos.md`. Nombre único por tenant, sin distinguir
  * mayúsculas.
  *
  * @module Contracts/Department
