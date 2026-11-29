@@ -47,8 +47,11 @@ export interface CifraDePortada {
     readonly variacion: number | null;
     /** Si subir es bueno (ventas) o malo (gastos): decide el color de la variación. */
     readonly subirEsBueno: boolean;
-    /** A dónde lleva, con el texto «Ver … →» que aparece al pasar el ratón. */
-    readonly enlace: EnlaceDePortada;
+    /**
+     * A dónde lleva, con el texto «Ver … →» que aparece al pasar el ratón. null cuando esa
+     * pantalla no está al alcance (ver `portadaAlcanzable`): la cifra se muestra sin enlace.
+     */
+    readonly enlace: EnlaceDePortada | null;
 }
 
 /** Zona 4 · una barra del panorama. */
@@ -69,7 +72,7 @@ export interface PanoramaDePortada {
     readonly barras: readonly BarraDePortada[];
     /** Una línea bajo las barras (por ejemplo, el reparto por método de pago); null si no hay. */
     readonly nota: string | null;
-    readonly verTodo: EnlaceDePortada;
+    readonly verTodo: EnlaceDePortada | null;
 }
 
 /** El tono de la etiqueta de un movimiento: entra, sale o ninguno de los dos. */
@@ -90,7 +93,7 @@ export interface MovimientoDePortada {
 
 export interface RecienteDePortada {
     readonly movimientos: readonly MovimientoDePortada[];
-    readonly verTodo: EnlaceDePortada;
+    readonly verTodo: EnlaceDePortada | null;
 }
 
 /** Antes del primer dato: los pasos para empezar, en lugar de las zonas 2 a 5 (PO-3). */
@@ -165,4 +168,40 @@ export function cuandoCorto(iso: string, ahora: Date = new Date()): string {
     if (diferencia === 1) return `Ayer, ${hora(d)}`;
     const base = `${d.getDate()} ${MESES[d.getMonth()]}`;
     return d.getFullYear() === ahora.getFullYear() ? base : `${base} ${d.getFullYear()}`;
+}
+
+/**
+ * La portada sin enlaces a lo que no está al alcance de quien mira: un módulo apagado para este
+ * negocio (Bancos sencillo apaga Calendario y Conciliación) o, en el escritorio, una pantalla que
+ * allá todavía no existe. Un enlace así no da error: saca al usuario a otra parte.
+ *
+ * - **Los avisos sin a dónde ir se quitan**: «Requiere atención» es solo lo que pide hacer algo,
+ *   y si no hay dónde hacerlo, no es de esta portada.
+ * - **Cifras, barras y movimientos se quedan**, sin enlace: el dato sigue siendo cierto.
+ * - **Los accesos y los primeros pasos** que no se alcanzan se quitan.
+ *
+ * El escritorio aplica la misma regla en `Portada.Alcanzable`, con las mismas pruebas.
+ */
+export function portadaAlcanzable(p: PortadaResponse, alcanza: (ruta: string) => boolean): PortadaResponse {
+    const enlace = (e: EnlaceDePortada | null) => (e && alcanza(e.ruta) ? e : null);
+    const ruta = (r: string | null) => (r && alcanza(r) ? r : null);
+    return {
+        ...p,
+        atencion: p.atencion.filter((a) => alcanza(a.accion.ruta)),
+        cifras: p.cifras.map((c) => ({ ...c, enlace: enlace(c.enlace) })),
+        panorama: p.panorama && {
+            ...p.panorama,
+            barras: p.panorama.barras.map((b) => ({ ...b, ruta: ruta(b.ruta) })),
+            verTodo: enlace(p.panorama.verTodo),
+        },
+        reciente: p.reciente && {
+            movimientos: p.reciente.movimientos.map((m) => ({ ...m, ruta: ruta(m.ruta) })),
+            verTodo: enlace(p.reciente.verTodo),
+        },
+        accesos: p.accesos.filter((a) => alcanza(a.ruta)),
+        primerosPasos: p.primerosPasos && {
+            ...p.primerosPasos,
+            pasos: p.primerosPasos.pasos.filter((a) => alcanza(a.ruta)),
+        },
+    };
 }

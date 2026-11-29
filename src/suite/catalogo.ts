@@ -187,6 +187,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
         id: 'bancos',
         nombre: 'Bancos',
         modulos: [
+            { ruta: 'inicio', nombre: 'Inicio' },
             { ruta: 'cuentas', nombre: 'Cuentas' },
             { ruta: 'movimientos', nombre: 'Movimientos' },
             { ruta: 'efectivo', nombre: 'Efectivo' },

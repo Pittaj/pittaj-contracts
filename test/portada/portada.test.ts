@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dinero, ordenarAvisos, proporciones, variacion, type AvisoDePortada } from '../../src/portada';
+import { dinero, ordenarAvisos, portadaAlcanzable, proporciones, variacion, type AvisoDePortada, type PortadaResponse } from '../../src/portada';
 
 const aviso = (id: string, gravedad: 'alta' | 'media'): AvisoDePortada => ({ id, gravedad, texto: id, accion: { texto: 'Ver', ruta: 'x' } });
 
@@ -35,5 +35,36 @@ describe('cuandoCorto', () => {
         expect(cuandoCorto(new Date(2026, 10, 29, 0, 15).toISOString(), ahora)).toBe('Hoy, 12:15 a.m.');
         expect(cuandoCorto(new Date(2026, 10, 27, 12, 0).toISOString(), ahora)).toBe('27 nov');
         expect(cuandoCorto(new Date(2025, 11, 31, 12, 0).toISOString(), ahora)).toBe('31 dic 2025');
+    });
+});
+
+describe('portadaAlcanzable', () => {
+    const p: PortadaResponse = {
+        contexto: 'x',
+        atencion: [aviso('vencidos', 'alta'), { id: 'dif', gravedad: 'media', texto: 'dif', accion: { texto: 'Conciliar', ruta: 'conciliacion' } }],
+        cifras: [
+            { id: 'disp', valor: 1, formato: 'dinero', etiqueta: 'Disponible', detalle: null, variacion: null, subirEsBueno: true, enlace: { texto: 'Ver saldos', ruta: 'reportes/saldos' } },
+            { id: 'pagar', valor: 0, formato: 'dinero', etiqueta: 'Por pagar', detalle: null, variacion: null, subirEsBueno: false, enlace: { texto: 'Ver calendario', ruta: 'calendario' } },
+        ],
+        panorama: { titulo: 'Saldo', barras: [{ id: 'b', etiqueta: 'BBVA', valor: 1, formato: 'dinero', proporcion: 1, atenuada: false, ruta: 'cuentas' }], nota: null, verTodo: { texto: 'Ver', ruta: 'flujo' } },
+        reciente: { movimientos: [{ id: 'm', cuando: '2026-11-29T12:00:00Z', etiqueta: 'Gasto', tono: 'sale', texto: 'Luz', importe: -1, ruta: 'movimientos' }], verTodo: { texto: 'Ver', ruta: 'movimientos' } },
+        accesos: [{ texto: 'Conciliación', ruta: 'conciliacion' }, { texto: 'Saldos', ruta: 'reportes/saldos' }],
+        primerosPasos: null,
+        calculadaEn: '2026-11-29T12:00:00Z',
+    };
+    const sinConciliarNiCalendario = (r: string) => !['conciliacion', 'calendario', 'flujo', 'x'].includes(r);
+
+    it('quita los avisos sin a dónde ir y los accesos que no se alcanzan', () => {
+        const r = portadaAlcanzable(p, sinConciliarNiCalendario);
+        expect(r.atencion).toEqual([]);
+        expect(r.accesos.map((a) => a.ruta)).toEqual(['reportes/saldos']);
+    });
+
+    it('deja las cifras, las barras y los movimientos, solo sin enlace', () => {
+        const r = portadaAlcanzable(p, sinConciliarNiCalendario);
+        expect(r.cifras.map((c) => c.enlace?.ruta ?? null)).toEqual(['reportes/saldos', null]);
+        expect(r.panorama!.barras[0]!.ruta).toBe('cuentas');
+        expect(r.panorama!.verTodo).toBeNull();
+        expect(r.reciente!.verTodo!.ruta).toBe('movimientos');
     });
 });
