@@ -113,12 +113,12 @@ describe('portada de Compras', () => {
 
     it('cifras: comprado, comprometido, compras y proveedores', () => {
         const p = armarPortadaDeCompras(panorama, 11, 2026, ahora);
-        expect(p.contexto).toBe('Noviembre 2026 · 12 proveedores con compras');
+        expect(p.contexto).toBe('Noviembre 2026 · 37 compras recibidas en el mes');
         expect(p.cifras.map((c) => [c.id, c.valor, c.variacion])).toEqual([
             ['comprado', 184200, 8], ['comprometido', 42000, null], ['compras', 37, null], ['proveedores', 12, null],
         ]);
         expect(p.cifras[1]!.detalle).toBe('3 borradores · 1 entrega a medias');
-        expect(p.cifras[3]!.detalle).toBe('el que más pesa: Grupo Bimbo, 26%');
+        expect(p.cifras[3]!.detalle).toBe('el que más pesa este mes: Grupo Bimbo, 26%');
     });
 
     it('panorama: «otros» atenuado; lo reciente: lo que cambió de precio', () => {

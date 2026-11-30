@@ -92,7 +92,7 @@ export function redactarAlertaDeCompras(a: AlertaDeCompras): AvisoDePortada | nu
  * @param mes 1–12 del periodo que cubre el panorama (el mes en curso).
  */
 export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, anio: number, ahora: Date = new Date()): PortadaResponse {
-    const contexto = `${capital(MESES[mes - 1]!)} ${anio} · ${plural(o.proveedores, 'proveedor con compras', 'proveedores con compras')}`;
+    const contexto = `${capital(MESES[mes - 1]!)} ${anio} · ${plural(o.comprado.compras, 'compra recibida', 'compras recibidas')} en el mes`;
 
     if ((o.atencion.proveedores ?? 1) === 0) {
         return {
@@ -158,8 +158,9 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
             id: 'proveedores',
             valor: o.proveedores,
             formato: 'numero',
-            etiqueta: 'Proveedores del mes',
-            detalle: principal ? `el que más pesa: ${principal.supplierName}, ${Math.round(principal.porcentaje)}%` : 'sin compras todavía',
+            // Los dados de alta, no solo los de este mes: es lo que cuentan los dos panoramas.
+            etiqueta: 'Proveedores',
+            detalle: principal ? `el que más pesa este mes: ${principal.supplierName}, ${Math.round(principal.porcentaje)}%` : 'sin compras este mes',
             variacion: null,
             subirEsBueno: true,
             enlace: { texto: 'Ver por proveedor', ruta: 'reportes/por-proveedor' },
