@@ -32,7 +32,9 @@ describe('portada de Inventario', () => {
             ['negativos', 'alta'], ['caducidades', 'alta'], ['bajo-minimo', 'media'], ['traspasos-por-recibir', 'media'], ['conteos-abiertos', 'media'],
         ]);
         expect(p.atencion[0]!.texto).toBe('3 productos quedaron en negativo: se vendió o se sacó más de lo que había.');
+        expect(p.atencion[1]!.texto).toBe('2 lotes caducan pronto o ya caducaron.');
         expect(p.atencion[3]!.texto).toBe('2 traspasos esperan que alguien los reciba.');
+        expect(p.atencion[4]!.texto).toBe('1 conteo sigue abierto: no ajusta la existencia hasta cerrarse.');
     });
 
     it('cifras: valor (contra hace 30 días), productos, merma y exactitud', () => {

@@ -106,7 +106,7 @@ export function armarPortadaDeInventario(
         avisos.push({
             id: 'caducidades',
             gravedad: 'alta',
-            texto: `${plural(c.expiringSoon, 'lote caduca', 'lotes caducan')} pronto o ya caducó.`,
+            texto: `${plural(c.expiringSoon, 'lote caduca pronto o ya caducó', 'lotes caducan pronto o ya caducaron')}.`,
             accion: { texto: 'Ver caducidades', ruta: 'reportes/caducidades' },
         });
     }
@@ -130,7 +130,7 @@ export function armarPortadaDeInventario(
         avisos.push({
             id: 'conteos-abiertos',
             gravedad: 'media',
-            texto: `${plural(c.countsOpen, 'conteo sigue abierto', 'conteos siguen abiertos')}: no ajustan la existencia hasta cerrarse.`,
+            texto: `${plural(c.countsOpen, 'conteo sigue abierto', 'conteos siguen abiertos')}: no ${c.countsOpen === 1 ? 'ajusta' : 'ajustan'} la existencia hasta cerrarse.`,
             accion: { texto: 'Ver conteos', ruta: 'conteos' },
         });
     }
