@@ -37,7 +37,8 @@ export interface AvisoDePortada {
 /** Zona 3 · una cifra clave. Siempre son cuatro. */
 export interface CifraDePortada {
     readonly id: string;
-    readonly valor: number;
+    /** null cuando todavía no se sabe (sin conteos, sin ventas): se pinta «—», nunca un 0 que miente. */
+    readonly valor: number | null;
     readonly formato: FormatoDeCifra;
     /** Lo que es: «Disponible», «Entró este mes». */
     readonly etiqueta: string;
@@ -205,3 +206,7 @@ export function portadaAlcanzable(p: PortadaResponse, alcanza: (ruta: string) =>
         },
     };
 }
+
+// Las portadas que el escritorio arma sin internet (excepción de PO-4), con su espejo en C#.
+export * from './inventario.js';
+export * from './compras.js';
