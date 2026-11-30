@@ -208,6 +208,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
         id: 'contabilidad',
         nombre: 'Contabilidad',
         modulos: [
+            { ruta: 'inicio', nombre: 'Inicio' },
             { ruta: 'polizas', nombre: 'Pólizas' },
             { ruta: 'polizas/nueva', nombre: 'Capturar póliza' },
             { ruta: 'catalogo', nombre: 'Catálogo de cuentas' },
@@ -237,6 +238,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
         id: 'fiscal',
         nombre: 'Fiscal',
         modulos: [
+            { ruta: 'inicio', nombre: 'Inicio' },
             { ruta: 'buzon', nombre: 'Facturas recibidas' },
             { ruta: 'revision', nombre: 'Por declarar' },
             { ruta: 'emitidos', nombre: 'Facturas emitidas' },
