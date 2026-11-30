@@ -210,3 +210,4 @@ export function portadaAlcanzable(p: PortadaResponse, alcanza: (ruta: string) =>
 // Las portadas que el escritorio arma sin internet (excepción de PO-4), con su espejo en C#.
 export * from './inventario.js';
 export * from './compras.js';
+export * from './trastienda.js';
