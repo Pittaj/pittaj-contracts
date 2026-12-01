@@ -211,3 +211,4 @@ export function portadaAlcanzable(p: PortadaResponse, alcanza: (ruta: string) =>
 export * from './inventario.js';
 export * from './compras.js';
 export * from './trastienda.js';
+export * from './produccion.js';
