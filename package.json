@@ -1,6 +1,6 @@
 {
   "name": "@pittaj/contracts",
-  "version": "2.134.0",
+  "version": "2.135.0",
   "description": "Contratos compartidos de Pittaj ERP: schemas Zod, responses, constantes y primitivas.",
   "type": "module",
   "main": "./dist/index.js",
@@ -148,6 +148,10 @@
     "./purchase": {
       "types": "./src/purchase/index.ts",
       "import": "./dist/purchase/index.js"
+    },
+    "./purchase-order": {
+      "types": "./src/purchase-order/index.ts",
+      "import": "./dist/purchase-order/index.js"
     },
     "./sat-download": {
       "types": "./src/sat-download/index.ts",

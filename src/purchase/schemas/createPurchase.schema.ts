@@ -141,6 +141,13 @@ export const purchaseLineInputSchema = z
         originDetail: z.string().trim().max(200).nullish(),
         /** Nombre de quien lo aceptó o eligió (snapshot). */
         originUser: z.string().trim().max(120).nullish(),
+
+        /**
+         * plan-orden-de-compra-aparte (OC-3): el renglón de la orden de donde salió. De estos
+         * renglones se deriva cuánto de la orden ya es compra (`avanceDeLaOrden`). Nulo en una
+         * compra sin orden (OC-7).
+         */
+        purchaseOrderLineId: z.string().uuid({ message: ERROR_MESSAGES.ID_INVALID_UUID }).nullish(),
     })
     .strict();
 
@@ -232,6 +239,9 @@ export const basePurchaseFields = {
         })
         .strict()
         .nullish(),
+
+    /** plan-orden-de-compra-aparte (OC-3): la orden de donde salió la compra. Nulo = compra sin orden. */
+    purchaseOrderId: z.string().uuid({ message: ERROR_MESSAGES.ID_INVALID_UUID }).nullish(),
 
     /** Renglones del documento. Un borrador puede guardarse sin ninguno. */
     lines: z.array(purchaseLineInputSchema).optional().default([]),

@@ -111,6 +111,11 @@ export interface PurchaseLineResponse {
     readonly originUser: string | null;
     /** Cuándo (ISO 8601). */
     readonly originAt: string | null;
+    /**
+     * plan-orden-de-compra-aparte (OC-3): el renglón de la orden de donde salió. Opcional para no
+     * romper a un servidor o a una computadora que todavía no lo manda.
+     */
+    readonly purchaseOrderLineId?: string | null;
 }
 
 /** Una entrega concreta de la compra: fecha, remisión, bodega y quién recibió. */
@@ -253,6 +258,8 @@ export interface PurchaseResponse {
     readonly fixedAssetType?: string | null;
     readonly fixedAssetInServiceDate?: string | null;
     readonly fixedAssetId?: string | null;
+    /** plan-orden-de-compra-aparte (OC-3): la orden de donde salió. Nulo = compra sin orden (OC-7). */
+    readonly purchaseOrderId?: string | null;
 
     // --- Acuse con plazo (LatAm). Los campos nacen en la migración; la
     // pantalla se pospone a la capa 3. En México no se dibujan. ---
