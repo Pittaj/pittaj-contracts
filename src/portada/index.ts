@@ -1,6 +1,6 @@
 /**
  * @fileoverview La portada de una app («Inicio»): la misma plantilla en todas las apps, en la web
- * y en el escritorio (`producto/plan-portadas.md`, PO-1…PO-5).
+ * y en el escritorio (`historico/2026-11-portadas.md` de docs, PO-1…PO-5).
  *
  * Cada app tiene un `GET /api/<app>/portada` que devuelve esto YA CALCULADO, textos incluidos: la
  * web y el escritorio solo lo pintan, así que no pueden dar cifras ni palabras distintas (PO-4).
