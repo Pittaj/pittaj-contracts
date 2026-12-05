@@ -270,6 +270,8 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'configuracion/series', nombre: 'Series y folios' },
             { ruta: 'configuracion/metodos-pago', nombre: 'Métodos de pago' },
             { ruta: 'configuracion/general', nombre: 'General' },
+            // plan-funciones (F2): encender y apagar funciones. Es de Esencial: no se apaga.
+            { ruta: 'apps-y-funciones', nombre: 'Apps y funciones' },
             // Una sola Bitácora (la web y las instalaciones) desde el 2026-11-28.
             { ruta: 'auditoria/bitacora', nombre: 'Bitácora' },
             { ruta: 'auditoria/accesos', nombre: 'Registro de accesos' },

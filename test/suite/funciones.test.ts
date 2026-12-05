@@ -77,9 +77,9 @@ describe('Esencial', () => {
         expect([...Object.values(v.apps), ...Object.values(v.modulos)].every((x) => x === false)).toBe(true);
     });
 
-    it('deja 70 de los 176 módulos a la vista', () => {
-        expect(CLAVES_DE_MODULO.length).toBe(176);
-        expect(visibles(v).length).toBe(70);
+    it('deja 71 de los 177 módulos a la vista', () => {
+        expect(CLAVES_DE_MODULO.length).toBe(177);
+        expect(visibles(v).length).toBe(71);
     });
 
     it('apaga Producción y Contabilidad enteras, y ninguna otra app', () => {
@@ -105,7 +105,7 @@ describe('las capas (FU-4)', () => {
         expect(moduloVisible(v, 'inventario', 'traspasos')).toBe(true);
         expect(moduloVisible(v, 'produccion', 'recetas')).toBe(true);
         expect(moduloVisible(v, 'inventario', 'etiquetas')).toBe(false);
-        expect(visibles(v).length).toBe(70 + 2 + 10);
+        expect(visibles(v).length).toBe(71 + 2 + 10);
     });
 
     it('una función apagada apaga sobre Todo encendido', () => {
