@@ -416,3 +416,28 @@ export function appsQueSonFuncion(): readonly AppId[] {
 export function nombreDeApp(appId: AppId): string {
     return appDeLaSuite(appId)?.nombre ?? appId;
 }
+
+/**
+ * plan-funciones (F6) · Fuerza una función en una lista de visibilidad (la del soporte, modo
+ * personalizado): enciende o apaga su app o sus módulos y deja lo demás como estaba.
+ */
+export function forzarFuncion(v: Visibilidad, id: string, encendida: boolean): Visibilidad {
+    const f = funcionDeLaSuite(id);
+    if (!f) return v;
+    const apps = { ...v.apps };
+    const modulos = { ...v.modulos };
+    if (f.app) {
+        if (encendida) delete apps[f.app];
+        else apps[f.app] = false;
+    }
+    for (const k of f.modulos) {
+        if (encendida) delete modulos[k];
+        else modulos[k] = false;
+    }
+    return { apps, modulos };
+}
+
+/** Copia a `destino` lo que `origen` dice de una función (para «el soporte no la toca»). */
+export function copiarFuncion(destino: Visibilidad, origen: Visibilidad, id: string): Visibilidad {
+    return forzarFuncion(destino, id, funcionEncendida(origen, id));
+}

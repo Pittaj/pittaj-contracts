@@ -9,6 +9,7 @@ import {
     IDS_DE_FUNCION,
     MODULOS_APAGADOS_EN_BANCOS_SENCILLO,
     aplicarPerfil,
+    appVisible,
     estadoDeLasFunciones,
     funcionDelModulo,
     funcionEncendida,
@@ -136,5 +137,18 @@ describe('las capas (FU-4)', () => {
         expect(Object.keys(v.modulos).sort()).toEqual([...MODULOS_APAGADOS_EN_BANCOS_SENCILLO].sort());
         expect(funcionEncendida(v, 'bancos.conciliacion')).toBe(false);
         expect(funcionEncendida(v, 'inventario.bodegas')).toBe(true);
+    });
+});
+
+describe('el soporte fuerza funciones (F6)', () => {
+    it('forzarFuncion enciende o apaga solo esa función', async () => {
+        const { forzarFuncion, copiarFuncion } = await import('../../src/suite/index.js');
+        const esencial = aplicarPerfil(NADA, 'ESENCIAL');
+        const v = forzarFuncion(esencial, 'inventario.bodegas', true);
+        expect(funcionEncendida(v, 'inventario.bodegas')).toBe(true);
+        expect(funcionEncendida(v, 'inventario.lotes')).toBe(false);
+        const apagada = forzarFuncion(NADA, 'produccion', false);
+        expect(appVisible(apagada, 'produccion')).toBe(false);
+        expect(funcionEncendida(copiarFuncion(apagada, NADA, 'produccion'), 'produccion')).toBe(true);
     });
 });

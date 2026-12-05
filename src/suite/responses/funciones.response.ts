@@ -36,6 +36,23 @@ export interface DatosVivosDeFuncionResponse {
     readonly avisos: readonly string[];
 }
 
+/**
+ * plan-funciones (F6) · GET /api/admin/suite/tenants/:tenantId/funciones — las capas de UN negocio,
+ * para que el backoffice enseñe de dónde sale cada función (FU-9).
+ */
+export interface FuncionesDeTenantResponse {
+    readonly perfil: PerfilDeUso | null;
+    readonly modo: 'predeterminado' | 'personalizado';
+    /** Lo que el cliente encendió o apagó en Apps y funciones. */
+    readonly funcionesDelCliente: FuncionesDelTenant;
+    /** Capa 1: el predeterminado de la plataforma. */
+    readonly plataforma: Visibilidad;
+    /** Capas 1–3: lo que vería sin el soporte (de aquí parte una lista personalizada nueva). */
+    readonly sinSoporte: Visibilidad;
+    /** Lo que ve de verdad (con la lista del soporte si es personalizado). */
+    readonly efectiva: Visibilidad;
+}
+
 /** El estado de cada función, a partir de las capas y de la visibilidad que resultó. */
 export function estadoDeLasFunciones(
     plataforma: Visibilidad,
