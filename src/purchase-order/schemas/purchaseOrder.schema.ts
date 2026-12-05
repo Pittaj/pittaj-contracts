@@ -45,13 +45,19 @@ export type PurchaseOrderLineInput = z.infer<typeof purchaseOrderLineInputSchema
 
 const cabecera = {
     supplierId: z.string().uuid({ message: MSG.SUPPLIER }),
+    /** Snapshot del nombre al pedirle, como en la compra. */
+    supplierName: z.string().trim().min(1, { message: MSG.SUPPLIER }).max(200),
     warehouseId: z.string().uuid({ message: MSG.WAREHOUSE }),
+    /** La sucursal de la bodega: por donde se parte el alcance. */
+    locationId: z.string().uuid().nullish(),
+    /** La empresa, si el negocio tiene varias. La resuelve quien guarda si no viene. */
+    companyId: z.string().uuid().nullish(),
     expectedDate: fechaCivilEntranteSchema.nullish(),
     notes: z.string().trim().max(1000).nullish(),
     lines: z.array(purchaseOrderLineInputSchema).min(1, { message: MSG.LINES }).max(500),
 };
 
-/** POST /api/purchase-orders — nace en borrador. */
+/** POST /api/purchases/orders — nace en borrador. */
 export const createPurchaseOrderSchema = z
     .object({
         /** Generado en origen (patrón de la casa, sync-ready). El folio lo asigna quien guarda. */
@@ -65,27 +71,27 @@ export const createPurchaseOrderSchema = z
     .strict();
 export type CreatePurchaseOrderInput = z.infer<typeof createPurchaseOrderSchema>;
 
-/** PUT /api/purchase-orders/:id — solo en borrador. */
+/** PUT /api/purchases/orders/:id — solo en borrador. */
 export const updatePurchaseOrderSchema = z.object({ ...cabecera, version }).strict();
 export type UpdatePurchaseOrderInput = z.infer<typeof updatePurchaseOrderSchema>;
 
-/** POST /api/purchase-orders/:id/send */
+/** POST /api/purchases/orders/:id/send */
 export const sendPurchaseOrderSchema = z.object({ version }).strict();
 
-/** POST /api/purchase-orders/:id/close — OC-6: cerrar con faltante. */
+/** POST /api/purchases/orders/:id/close — OC-6: cerrar con faltante. */
 export const closePurchaseOrderSchema = z
     .object({ version, reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) })
     .strict();
 
-/** POST /api/purchase-orders/:id/cancel — solo si ninguna compra salió de ella. */
+/** POST /api/purchases/orders/:id/cancel — solo si ninguna compra salió de ella. */
 export const cancelPurchaseOrderSchema = z
     .object({ version, reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) })
     .strict();
 
-/** POST /api/purchase-orders/:id/reopen — deshace «cerrar con faltante». */
+/** POST /api/purchases/orders/:id/reopen — deshace «cerrar con faltante». */
 export const reopenPurchaseOrderSchema = z.object({ version }).strict();
 
-/** GET /api/purchase-orders */
+/** GET /api/purchases/orders */
 export const getPurchaseOrdersSchema = z
     .object({
         estado: z.enum(ESTADOS_DE_LA_ORDEN).optional(),
