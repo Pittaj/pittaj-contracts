@@ -1,0 +1,106 @@
+/**
+ * plan-orden-de-compra-aparte · C0. Los mismos casos viven en
+ * `Pittaj.Tests/Domain/AvanceDeLaOrdenTests.cs`: si cambias uno, cambia el otro.
+ */
+import { describe, expect, it } from 'vitest';
+import { avanceDeLaOrden, type RenglonDeCompraParaAvance } from '../../src/purchase-order/avanceDeLaOrden';
+import { createPurchaseOrderSchema } from '../../src/purchase-order/schemas/purchaseOrder.schema';
+
+// 40 cajas de aceite y 30 bultos de arroz.
+const renglones = [
+    { id: 'aceite', quantity: 40, unitFactor: 1 },
+    { id: 'arroz', quantity: 30, unitFactor: 1 },
+];
+const compra = (linea: string, quantity: number, qtyReceived: number, extra: Partial<RenglonDeCompraParaAvance> = {}): RenglonDeCompraParaAvance => ({
+    purchaseOrderLineId: linea, quantity, qtyReceived, unitFactor: 1, closed: false, cancelled: false, ...extra,
+});
+const avance = (status: 'DRAFT' | 'SENT' | 'CANCELLED', comprasDeLaOrden: RenglonDeCompraParaAvance[], cerradaConFaltante = false) =>
+    avanceDeLaOrden({ status, cerradaConFaltante, renglones, comprasDeLaOrden });
+
+describe('avanceDeLaOrden', () => {
+    it('un borrador es borrador y no espera nada', () => {
+        const a = avance('DRAFT', []);
+        expect(a.estado).toBe('BORRADOR');
+        expect(a.hayPorLlegar).toBe(false);
+    });
+
+    it('enviada sin compras: todo pendiente y por llegar', () => {
+        const a = avance('SENT', []);
+        expect(a.estado).toBe('ENVIADA');
+        expect(a.renglones.map((r) => [r.pendiente, r.porLlegar])).toEqual([[40, 40], [30, 30]]);
+        expect(a.hayPorLlegar).toBe(true);
+    });
+
+    it('llegó el aceite: en curso, falta el arroz', () => {
+        const a = avance('SENT', [compra('aceite', 40, 40)]);
+        expect(a.estado).toBe('EN_CURSO');
+        expect(a.renglones[0]).toMatchObject({ comprado: 40, recibido: 40, pendiente: 0, porLlegar: 0 });
+        expect(a.renglones[1]).toMatchObject({ comprado: 0, pendiente: 30, porLlegar: 30 });
+        expect(a.fraccionComprada).toBeCloseTo(40 / 70, 4);
+    });
+
+    it('dos entregas que completan: completa, aunque el CFDI del arroz llegó antes que el arroz', () => {
+        const a = avance('SENT', [compra('aceite', 40, 40), compra('arroz', 30, 0)]);
+        expect(a.estado).toBe('COMPLETA');
+        // Ya es compra, pero el arroz sigue en camino.
+        expect(a.renglones[1]).toMatchObject({ comprado: 30, recibido: 0, pendiente: 0, porLlegar: 30 });
+        expect(a.hayPorLlegar).toBe(true);
+    });
+
+    it('cerrada con faltante: lo que no es compra deja de estar en camino', () => {
+        const a = avance('SENT', [compra('aceite', 40, 40)], true);
+        expect(a.estado).toBe('CERRADA_CON_FALTANTE');
+        expect(a.renglones[1]).toMatchObject({ pendiente: 0, porLlegar: 0 });
+        expect(a.hayPorLlegar).toBe(false);
+    });
+
+    it('un renglón de compra cerrado con faltante tampoco se espera', () => {
+        const a = avance('SENT', [compra('aceite', 40, 25, { closed: true }), compra('arroz', 30, 30)]);
+        expect(a.estado).toBe('COMPLETA');
+        expect(a.renglones[0]).toMatchObject({ recibido: 25, porLlegar: 0 });
+    });
+
+    it('las compras canceladas no cuentan', () => {
+        const a = avance('SENT', [compra('aceite', 40, 40, { cancelled: true })]);
+        expect(a.estado).toBe('ENVIADA');
+    });
+
+    it('se compara en unidad base: 2 cajas de 20 completan 40 piezas', () => {
+        const a = avanceDeLaOrden({
+            status: 'SENT',
+            cerradaConFaltante: false,
+            renglones: [{ id: 'aceite', quantity: 40, unitFactor: 1 }],
+            comprasDeLaOrden: [compra('aceite', 2, 2, { unitFactor: 20 })],
+        });
+        expect(a.estado).toBe('COMPLETA');
+    });
+
+    it('cancelada: nada por llegar', () => {
+        const a = avance('CANCELLED', []);
+        expect(a.estado).toBe('CANCELADA');
+        expect(a.hayPorLlegar).toBe(false);
+    });
+});
+
+describe('createPurchaseOrderSchema', () => {
+    const base = {
+        id: '00000000-0000-4000-8000-000000000001',
+        supplierId: '00000000-0000-4000-8000-000000000002',
+        warehouseId: '00000000-0000-4000-8000-000000000003',
+        lines: [{ productName: 'Aceite 1 L', quantity: 40, unitCost: 300, taxPercent: 0.16 }],
+    };
+
+    it('acepta lo mínimo y nace como borrador manual', () => {
+        const r = createPurchaseOrderSchema.parse(base);
+        expect(r.source).toBe('MANUAL');
+        expect(r.enviar).toBe(false);
+    });
+
+    it('no acepta importes de entrada', () => {
+        expect(() => createPurchaseOrderSchema.parse({ ...base, totalAmount: 1 })).toThrow();
+    });
+
+    it('pide al menos un renglón', () => {
+        expect(() => createPurchaseOrderSchema.parse({ ...base, lines: [] })).toThrow();
+    });
+});
