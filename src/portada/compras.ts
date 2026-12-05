@@ -70,6 +70,12 @@ export function redactarAlertaDeCompras(a: AlertaDeCompras): AvisoDePortada | nu
                 'Ver recepciones',
                 'recepciones',
             );
+        case 'FACTURADO_SIN_RECIBIR':
+            return aviso(
+                `${plural(n, 'compra te cobra', 'compras te cobran')}${a.importe !== null ? ` ${dinero(a.importe)}` : ''} de mercancía que no ha llegado: espérala o pide nota de crédito.`,
+                'Ver compras',
+                'ordenes',
+            );
         case 'PETICIONES_SIN_ATENDER':
             return aviso(
                 `${plural(n, 'solicitud de sucursal', 'solicitudes de sucursal')} sin atender${hace(a.dias)}${a.matiz ? `; ${a.matiz} se resuelve${a.matiz === 1 ? '' : 'n'} con traspaso` : ''}.`,

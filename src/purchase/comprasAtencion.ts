@@ -46,6 +46,8 @@ export const TIPOS_DE_ALERTA = [
     'VENCIDO',
     /** Entregas que llegaron incompletas y siguen esperando el resto. */
     'ENTREGAS_PARCIALES',
+    /** C0 (A′) · CFDI que cobran mercancía que no ha llegado: esperarla o pedir nota de crédito. */
+    'FACTURADO_SIN_RECIBIR',
     /** Lo que pidieron las sucursales y nadie ha atendido. */
     'PETICIONES_SIN_ATENDER',
     /** Solicitudes de precio sin contestar, o cuyas respuestas vencieron. */
@@ -99,6 +101,8 @@ export interface DatosDeAtencion {
         readonly diasDelMasViejo: number | null;
     } | null;
     readonly entregasParciales?: { readonly entregas: number; readonly renglones: number } | null;
+    /** C0 (A′) · Compras con CFDI que cobra más de lo recibido, y cuánto suma lo no recibido. */
+    readonly facturadoSinRecibir?: { readonly compras: number; readonly importe: number } | null;
     readonly peticiones?: {
         readonly pendientes: number;
         readonly diasDeLaMasVieja: number | null;
@@ -145,6 +149,7 @@ const PESO_POR_TIPO: Readonly<Record<TipoDeAlerta, number>> = {
     BAJO_MINIMO: 80,
     POR_PAGAR_PRONTO: 70,
     BORRADORES_DETENIDOS: 60,
+    FACTURADO_SIN_RECIBIR: 85,
     ENTREGAS_PARCIALES: 50,
     PETICIONES_SIN_ATENDER: 40,
     COTIZACIONES_SIN_RESPUESTA: 30,
@@ -247,6 +252,19 @@ export function evaluarAtencion(datos: DatosDeAtencion): AlertaDeCompras[] {
             importe: null,
             dias: null,
             matiz: ep.renglones,
+        });
+    }
+
+    const fr = datos.facturadoSinRecibir;
+    if (fr && fr.compras > 0) {
+        alertas.push({
+            tipo: 'FACTURADO_SIN_RECIBIR',
+            // Se debe aunque no haya llegado: es dinero que sale por mercancía que no está.
+            severidad: 'ATENCION',
+            cantidad: fr.compras,
+            importe: fr.importe,
+            dias: null,
+            matiz: null,
         });
     }
 

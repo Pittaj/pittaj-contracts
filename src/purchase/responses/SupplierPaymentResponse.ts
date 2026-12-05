@@ -69,7 +69,13 @@ export interface DocumentoPorPagarResponse {
     /** ISO. `null` = de contado. */
     readonly dueDate: string | null;
 
+    /**
+     * C0 (A′) · Lo que se debe del documento: con CFDI, el CFDI; sin CFDI, lo recibido
+     * (`deudaDeLaCompra`). Antes era el total pedido.
+     */
     readonly total: number;
+    /** El total pedido de la compra, cuando es distinto de lo que se debe. */
+    readonly pedido?: number;
     /**
      * Efecto de las notas: negativo en devolución y crédito, positivo en débito.
      *
@@ -92,6 +98,22 @@ export interface GetCuentasPorPagarResponse {
     readonly saldoTotal: number;
     /** Cuánto de eso ya venció. */
     readonly saldoVencido: number;
+    /** C0 (A′) · Compras pagadas de más sobre lo que se debe: saldo a tu favor con el proveedor. */
+    readonly aFavor?: readonly SaldoAFavorResponse[];
+    readonly saldoAFavorTotal?: number;
+}
+
+/** Una compra en la que pagaste más de lo que debes (`saldoAFavor`). */
+export interface SaldoAFavorResponse {
+    readonly documentId: string;
+    readonly documentNumber: string;
+    readonly supplierId: string;
+    readonly supplierName: string;
+    readonly currency: string;
+    /** Lo que se debe hoy (con CFDI, el CFDI; sin CFDI, lo recibido). */
+    readonly deuda: number;
+    readonly pagado: number;
+    readonly aFavor: number;
 }
 
 /** Una fila de la antigüedad de saldos: un proveedor con su deuda repartida por cubeta. */

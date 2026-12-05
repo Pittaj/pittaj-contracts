@@ -203,3 +203,18 @@ describe('El resumen de la cabecera', () => {
         expect(r.criticas).toBe(3);
     });
 });
+
+describe('C0 (A′) · facturado sin recibir', () => {
+    it('se avisa con su importe y va arriba de las entregas a medias', () => {
+        const alertas = evaluarAtencion({
+            facturadoSinRecibir: { compras: 1, importe: 6960 },
+            entregasParciales: { entregas: 2, renglones: 3 },
+        });
+        expect(alertas.map((a) => a.tipo)).toEqual(['FACTURADO_SIN_RECIBIR', 'ENTREGAS_PARCIALES']);
+        expect(alertas[0]).toMatchObject({ severidad: 'ATENCION', cantidad: 1, importe: 6960 });
+    });
+
+    it('en cero no hay renglón', () => {
+        expect(evaluarAtencion({ facturadoSinRecibir: { compras: 0, importe: 0 }, proveedores: 3, comprasDelMes: 4 })).toEqual([]);
+    });
+});
