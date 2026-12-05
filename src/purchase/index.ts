@@ -16,6 +16,7 @@ export * from './cfdiComparison.js';
 export * from './reposicion.js';
 export * from './comprasAtencion.js';
 export * from './cuentasPorPagar.js';
+export * from './deudaDeLaCompra.js';
 export * from './quoteComparison.js';
 export * from './gastos.js';
 export * from './gastosRecurrentes.js';
