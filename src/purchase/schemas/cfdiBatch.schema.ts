@@ -90,6 +90,8 @@ export const createPurchasesFromCfdiBatchSchema = z.object({
                     /** Id de la compra a crear. Lo genera el cliente: identidad en origen. */
                     id: z.string().uuid('Id de compra inválido'),
                     cfdiId: z.string().uuid('Id de comprobante inválido'),
+                    /** OC · La orden que surte, si se aceptó la propuesta (`ordenesQueCuadran`). */
+                    purchaseOrderId: z.string().uuid('Orden inválida').nullish(),
                     supplierId: z.string().uuid('Proveedor inválido'),
                     supplierName: z.string().trim().min(1).max(200),
                     supplierTaxId: z.string().trim().max(20).nullish(),
