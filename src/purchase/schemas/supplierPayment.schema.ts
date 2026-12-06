@@ -12,6 +12,13 @@ const aplicacionSchema = z
         /** Folio con el que se aplica. Snapshot: el documento puede cambiar de folio al sincronizar. */
         documentNumber: z.string().trim().min(1).max(50),
         amount: z.number().positive(),
+        /**
+         * C7 · Pago en divisa de una compra en divisa: lo que costó de más (+, pérdida cambiaria) o de
+         * menos (−, utilidad) en pesos, porque el tipo de cambio del pago no es el de la compra.
+         * `amount` es lo que baja la deuda; `amount + exchangeDifference` es lo que salió del pago.
+         * Ver `diferenciaCambiaria`.
+         */
+        exchangeDifference: z.number().min(-99_999_999).max(99_999_999).optional(),
     })
     .strict();
 
@@ -44,6 +51,9 @@ export const registrarPagoSchema = z.object({
      * Referencia blanda: el pago no manda sobre la orden.
      */
     purchaseOrderId: z.string().uuid().nullish(),
+    /** C7 · Lo que se pagó en otra moneda (`amount` sigue siendo lo que salió en pesos). */
+    foreignCurrency: z.string().trim().regex(/^[A-Za-z]{3}$/).nullish(),
+    foreignAmount: z.number().positive().max(99_999_999).nullish(),
 });
 
 /**

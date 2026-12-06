@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-    tipoDeCambioAl, aPesos, monedasEnUso, guardarTipoDeCambioSchema, redondearTipoDeCambio, nombreDeMoneda,
+    tipoDeCambioAl, aPesos, monedasEnUso, guardarTipoDeCambioSchema, redondearTipoDeCambio, nombreDeMoneda, diferenciaCambiaria,
 } from '../../src/banking/tiposDeCambio.js';
 
 const tipos = [
@@ -50,5 +50,19 @@ describe('guardarTipoDeCambioSchema', () => {
         expect(guardarTipoDeCambioSchema.safeParse({ ...base, currency: 'MXN' }).success).toBe(false);
         expect(guardarTipoDeCambioSchema.safeParse({ ...base, currency: 'USD', rate: 0 }).success).toBe(false);
         expect(guardarTipoDeCambioSchema.safeParse({ ...base, currency: 'DOLAR' }).success).toBe(false);
+    });
+});
+
+describe('diferenciaCambiaria', () => {
+    it('el dólar subió: lo que baja la deuda es lo de la compra y lo demás es pérdida', () => {
+        // 116 USD comprados a 17.50 (2,030) y pagados a 18.10 (2,099.60).
+        expect(diferenciaCambiaria({ importeEnDivisa: 116, tcDeLaCompra: 17.5, tcDelPago: 18.1 }))
+            .toEqual({ aLaDeuda: 2030, pagadoEnPesos: 2099.6, diferencia: 69.6 });
+    });
+    it('el dólar bajó: utilidad, con signo menos', () => {
+        expect(diferenciaCambiaria({ importeEnDivisa: 116, tcDeLaCompra: 17.5, tcDelPago: 17 }).diferencia).toBe(-58);
+    });
+    it('mismo tipo de cambio: sin diferencia', () => {
+        expect(diferenciaCambiaria({ importeEnDivisa: 50, tcDeLaCompra: 17.5, tcDelPago: 17.5 }).diferencia).toBe(0);
     });
 });

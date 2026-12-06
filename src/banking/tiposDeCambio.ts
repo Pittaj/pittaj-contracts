@@ -113,6 +113,22 @@ export function aPesos(importe: number, rate: number): number {
     return Math.round(importe * rate * 100) / 100;
 }
 
+/**
+ * C7 · Pagar en divisa una compra en divisa. La compra se registró en pesos al tipo de cambio de su
+ * fecha; el pago sale en pesos al del día del pago. Lo que baja la deuda es lo que esos dólares
+ * valían **en la compra**; lo demás es la diferencia cambiaria: pérdida si el dólar subió (+),
+ * utilidad si bajó (−). Así Proveedores queda en cero. Espejo C#: `TiposDeCambio.Diferencia`.
+ */
+export function diferenciaCambiaria(input: {
+    readonly importeEnDivisa: number;
+    readonly tcDeLaCompra: number;
+    readonly tcDelPago: number;
+}): { readonly aLaDeuda: number; readonly pagadoEnPesos: number; readonly diferencia: number } {
+    const aLaDeuda = aPesos(input.importeEnDivisa, input.tcDeLaCompra);
+    const pagadoEnPesos = aPesos(input.importeEnDivisa, input.tcDelPago);
+    return { aLaDeuda, pagadoEnPesos, diferencia: Math.round((pagadoEnPesos - aLaDeuda) * 100) / 100 };
+}
+
 /** Las monedas que el negocio ya usa (las que tienen algún tipo de cambio), en orden alfabético. */
 export function monedasEnUso(tipos: ReadonlyArray<Pick<TipoDeCambioResponse, 'currency'>>): string[] {
     return [...new Set(tipos.map((t) => t.currency))].sort();
