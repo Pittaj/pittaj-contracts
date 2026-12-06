@@ -5,3 +5,4 @@
 export * from './avanceDeLaOrden.js';
 export * from './responses/PurchaseOrderResponse.js';
 export * from './schemas/purchaseOrder.schema.js';
+export * from './ordenesQueCuadran.js';
