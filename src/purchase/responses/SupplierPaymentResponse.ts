@@ -71,6 +71,12 @@ export interface DocumentoPorPagarResponse {
     readonly supplierId: string;
     readonly supplierName: string;
     readonly currency: string;
+    /**
+     * C7 · La compra en otra moneda: su moneda y su total original. El tipo de cambio de la compra es
+     * `pedido ?? total` entre `foreignTotal`; con él se calcula la diferencia cambiaria al pagar.
+     */
+    readonly foreignCurrency?: string | null;
+    readonly foreignTotal?: number | null;
     /** ISO. Fecha del documento. */
     readonly fecha: string;
     /** ISO. `null` = de contado. */
