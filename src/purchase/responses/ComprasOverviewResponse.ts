@@ -85,4 +85,11 @@ export interface ComprasOverviewResponse {
 
     /** Cuándo fue la última compra registrada (ISO), o `null` si no hay ninguna. */
     readonly ultimaCompra: string | null;
+
+    /**
+     * plan-orden-de-compra-aparte C3d · Las órdenes de compra que esperan mercancía y, de ellas, las
+     * que ya pasaron su fecha prometida. Ausente = el servidor (o el escritorio, hasta C4) no lleva
+     * órdenes: la portada no las menciona.
+     */
+    readonly ordenes?: { readonly porLlegar: number; readonly atrasadas: number };
 }

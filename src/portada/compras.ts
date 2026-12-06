@@ -120,10 +120,24 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
         };
     }
 
-    const avisos = ordenarAtencion(evaluarAtencion(o.atencion))
-        .map(redactarAlertaDeCompras)
-        .filter((a): a is AvisoDePortada => a !== null)
-        .slice(0, MAXIMO_DE_AVISOS);
+    // plan-orden-de-compra-aparte C3d · Una orden atrasada es mercancía que el mostrador espera y no
+    // llegó: va primero, porque es lo único de la lista que se arregla con una llamada al proveedor.
+    const atrasadas = o.ordenes?.atrasadas ?? 0;
+    const avisoDeOrdenes: AvisoDePortada[] =
+        atrasadas > 0
+            ? [{
+                  id: 'ordenes_atrasadas',
+                  gravedad: 'alta',
+                  texto: `${plural(atrasadas, 'orden de compra atrasada', 'órdenes de compra atrasadas')}: ya pasó la fecha que prometió el proveedor y la mercancía no ha llegado.`,
+                  accion: { texto: 'Ver órdenes', ruta: 'ordenes-de-compra' },
+              }]
+            : [];
+    const avisos = [
+        ...avisoDeOrdenes,
+        ...ordenarAtencion(evaluarAtencion(o.atencion))
+            .map(redactarAlertaDeCompras)
+            .filter((a): a is AvisoDePortada => a !== null),
+    ].slice(0, MAXIMO_DE_AVISOS);
 
     const principal = o.concentracion.find((c) => c.supplierId !== '');
     const cifras: CifraDePortada[] = [
@@ -143,12 +157,13 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
             formato: 'dinero',
             etiqueta: 'Comprometido sin recibir',
             detalle: [
+                o.ordenes && o.ordenes.porLlegar > 0 ? `${plural(o.ordenes.porLlegar, 'orden', 'órdenes')} por llegar` : null,
                 o.comprometido.borradores > 0 ? plural(o.comprometido.borradores, 'borrador', 'borradores') : null,
                 o.comprometido.entregasParciales > 0 ? plural(o.comprometido.entregasParciales, 'entrega a medias', 'entregas a medias') : null,
             ].filter(Boolean).join(' · ') || 'nada pendiente de llegar',
             variacion: null,
             subirEsBueno: false,
-            enlace: { texto: 'Ver órdenes', ruta: 'ordenes' },
+            enlace: o.ordenes ? { texto: 'Ver órdenes de compra', ruta: 'ordenes-de-compra' } : { texto: 'Ver compras', ruta: 'ordenes' },
         },
         {
             id: 'compras',
@@ -210,7 +225,10 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
         reciente: { movimientos, verTodo: { texto: 'Ver compras por producto', ruta: 'reportes/por-producto' } },
         accesos: [
             { texto: 'Reabastecimiento', ruta: 'reabastecimiento' },
-            { texto: 'Órdenes de compra', ruta: 'ordenes' },
+            // C3a · `ordenes` es «Compras»; la orden vive en `ordenes-de-compra` (si la función está apagada,
+            // el acceso cae por la visibilidad del módulo, como los demás).
+            ...(o.ordenes ? [{ texto: 'Órdenes de compra', ruta: 'ordenes-de-compra' }] : []),
+            { texto: 'Compras', ruta: 'ordenes' },
             { texto: 'Recepciones', ruta: 'recepciones' },
             { texto: 'Buzón de CFDI', ruta: 'buzon-cfdi' },
         ],
