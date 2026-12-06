@@ -127,3 +127,26 @@ function redondear(v: number): number {
 function soloFecha(d: Date): number {
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 }
+
+/**
+ * C7 · Cómo se reparte el anticipo de una orden en la compra que nace de ella.
+ *
+ * Los pagos se toman **del más viejo al más nuevo** (lo primero que se entregó es lo primero que se
+ * usa) y nunca se aplica más de lo que la compra debe: lo que sobra se queda como anticipo de la
+ * orden, para la siguiente entrega. Espejo C#: `RepartoDeAnticipos`.
+ */
+export function repartoDeAnticipos(
+    anticipos: readonly { readonly paymentId: string; readonly sinAplicar: number }[],
+    deuda: number,
+): { paymentId: string; amount: number }[] {
+    const reparto: { paymentId: string; amount: number }[] = [];
+    let falta = redondear(Math.max(0, deuda));
+    for (const a of anticipos) {
+        if (falta <= 0) break;
+        const toma = redondear(Math.min(a.sinAplicar, falta));
+        if (toma <= 0) continue;
+        reparto.push({ paymentId: a.paymentId, amount: toma });
+        falta = redondear(falta - toma);
+    }
+    return reparto;
+}

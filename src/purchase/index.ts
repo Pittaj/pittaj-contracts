@@ -26,3 +26,4 @@ export * from './sugerencias.js';
 export * from './unidadDelConcepto.js';
 export * from './equivalenciaMedida.js';
 export * from './pesoRealPorProveedor.js';
+export * from './precioDeProveedor.js';

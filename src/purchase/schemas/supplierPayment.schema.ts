@@ -12,6 +12,13 @@ const aplicacionSchema = z
         /** Folio con el que se aplica. Snapshot: el documento puede cambiar de folio al sincronizar. */
         documentNumber: z.string().trim().min(1).max(50),
         amount: z.number().positive(),
+        /**
+         * C7 · Pago en divisa de una compra en divisa: lo que costó de más (+, pérdida cambiaria) o de
+         * menos (−, utilidad) en pesos, porque el tipo de cambio del pago no es el de la compra.
+         * `amount` es lo que baja la deuda; `amount + exchangeDifference` es lo que salió del pago.
+         * Ver `diferenciaCambiaria`.
+         */
+        exchangeDifference: z.number().min(-99_999_999).max(99_999_999).optional(),
     })
     .strict();
 
@@ -39,7 +46,27 @@ export const registrarPagoSchema = z.object({
      * A qué documentos se aplica. Puede ir vacío: eso es un anticipo, y se aplica después.
      */
     applications: z.array(aplicacionSchema).max(50).optional(),
+    /**
+     * C7 · El anticipo es de esta orden de compra: se aplica solo a las compras que nazcan de ella.
+     * Referencia blanda: el pago no manda sobre la orden.
+     */
+    purchaseOrderId: z.string().uuid().nullish(),
+    /** C7 · Lo que se pagó en otra moneda (`amount` sigue siendo lo que salió en pesos). */
+    foreignCurrency: z.string().trim().regex(/^[A-Za-z]{3}$/).nullish(),
+    foreignAmount: z.number().positive().max(99_999_999).nullish(),
 });
+
+/**
+ * C7 · POST /api/purchases/supplier-payments/:id/apply — lo que quedó sin aplicar de un pago (el
+ * anticipo, el saldo a favor) se reparte después entre documentos. Nunca más de lo que sobra.
+ */
+export const aplicarPagoSchema = z
+    .object({
+        version: z.number().int().min(1),
+        applications: z.array(aplicacionSchema).min(1).max(50),
+    })
+    .strict();
+export type AplicarPagoRequest = z.infer<typeof aplicarPagoSchema>;
 
 export const revertirPagoSchema = z.object({
     /** Obligatorio: sin motivo, dentro de un mes nadie sabrá qué pasó con ese dinero. */

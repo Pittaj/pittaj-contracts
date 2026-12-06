@@ -17,6 +17,8 @@ export interface AplicacionDePagoResponse {
     /** Folio con el que se aplicó. Snapshot del momento del pago. */
     readonly documentNumber: string;
     readonly amount: number;
+    /** C7 · Pérdida (+) o utilidad (−) cambiaria de esta aplicación, en pesos. 0 si no hubo. */
+    readonly exchangeDifference: number;
 }
 
 export interface SupplierPaymentResponse {
@@ -42,10 +44,15 @@ export interface SupplierPaymentResponse {
     readonly reversedReason: string | null;
 
     readonly applications: readonly AplicacionDePagoResponse[];
-    /** Lo repartido entre documentos. **Derivado.** */
+    /** Lo repartido entre documentos, con su diferencia cambiaria. **Derivado.** */
     readonly aplicado: number;
     /** Lo que quedó sin documento: el anticipo. **Derivado.** */
     readonly sinAplicar: number;
+    /** C7 · La orden de la que es anticipo, o null. */
+    readonly purchaseOrderId: string | null;
+    /** C7 · Lo que se pagó en otra moneda, o null si fue en pesos. */
+    readonly foreignCurrency: string | null;
+    readonly foreignAmount: number | null;
 
     readonly createdAt: string;
     readonly version: number;
@@ -64,6 +71,12 @@ export interface DocumentoPorPagarResponse {
     readonly supplierId: string;
     readonly supplierName: string;
     readonly currency: string;
+    /**
+     * C7 · La compra en otra moneda: su moneda y su total original. El tipo de cambio de la compra es
+     * `pedido ?? total` entre `foreignTotal`; con él se calcula la diferencia cambiaria al pagar.
+     */
+    readonly foreignCurrency?: string | null;
+    readonly foreignTotal?: number | null;
     /** ISO. Fecha del documento. */
     readonly fecha: string;
     /** ISO. `null` = de contado. */

@@ -54,6 +54,17 @@ const cabecera = {
     companyId: z.string().uuid().nullish(),
     expectedDate: fechaCivilEntranteSchema.nullish(),
     notes: z.string().trim().max(1000).nullish(),
+    /**
+     * C7 · La moneda en que se pide (ISO 4217). Los costos de los renglones van en ella; la compra
+     * que nazca de la orden se registra en pesos al tipo de cambio de su fecha.
+     */
+    currency: z
+        .string()
+        .trim()
+        .transform((v) => v.toUpperCase())
+        .pipe(z.string().regex(/^[A-Z]{3}$/, { message: 'Moneda con tres letras: MXN, USD, EUR…' }))
+        // Sin default: al crear, omitida es MXN; al editar, omitida deja la que tenía.
+        .optional(),
     lines: z.array(purchaseOrderLineInputSchema).min(1, { message: MSG.LINES }).max(500),
 };
 
@@ -90,6 +101,19 @@ export const cancelPurchaseOrderSchema = z
 
 /** POST /api/purchases/orders/:id/reopen — deshace «cerrar con faltante». */
 export const reopenPurchaseOrderSchema = z.object({ version }).strict();
+
+/**
+ * C7 · POST /api/purchases/orders/:id/email — se le manda la orden al proveedor por correo. No cambia
+ * la orden: «Enviar» (borrador → enviada) es otro acto. Responder el correo le llega al negocio.
+ */
+export const emailPurchaseOrderSchema = z
+    .object({
+        to: z.string().trim().email({ message: 'Escribe un correo válido' }).max(254),
+        /** Unas líneas de quien la manda, arriba de la orden. */
+        mensaje: z.string().trim().max(1000).nullish(),
+    })
+    .strict();
+export type EmailPurchaseOrderInput = z.infer<typeof emailPurchaseOrderSchema>;
 
 /** GET /api/purchases/orders */
 export const getPurchaseOrdersSchema = z
@@ -134,6 +158,12 @@ export const purchaseFromOrderSchema = z
         lines: z
             .array(z.object({ purchaseOrderLineId: z.string().uuid({ message: MSG.UUID }), quantity: z.number().positive({ message: MSG.QTY }) }).strict())
             .min(1, { message: MSG.LINES }),
+        /**
+         * C7 · Pesos por unidad de la moneda de la orden, si no es en pesos: la compra se registra en
+         * pesos a este tipo de cambio y guarda el importe original. La pantalla lo propone desde
+         * Monedas (`tipoDeCambioAl`) y se puede corregir; sin él, la compra no nace (no se inventa).
+         */
+        exchangeRate: z.number().positive({ message: 'El tipo de cambio va en positivo' }).max(1_000_000).nullish(),
         /** OC-6 al mismo tiempo: lo que no llegó ya no se espera. */
         cerrarConFaltante: z.object({ reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) }).strict().nullish(),
     })

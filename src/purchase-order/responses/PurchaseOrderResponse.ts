@@ -89,6 +89,11 @@ export interface PurchaseOrderResponse {
     readonly lines: readonly PurchaseOrderLineResponse[];
     readonly compras: readonly CompraDeLaOrdenResponse[];
     readonly avance: AvanceDeLaOrden;
+    /**
+     * C7 · Lo que se le pagó por adelantado a cuenta de esta orden: el total entregado y lo que
+     * todavía no se aplica a ninguna compra. Ausente en respuestas que no lo calculan.
+     */
+    readonly anticipos?: { readonly pagado: number; readonly porAplicar: number };
 }
 
 export interface GetPurchaseOrdersResponse {
