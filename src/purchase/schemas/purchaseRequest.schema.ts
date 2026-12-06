@@ -77,9 +77,13 @@ export const purchaseRequestIdParamSchema = z.object({
  * Dos caminos para el mismo hecho son la forma de BUG-028. El folio lo lee el servidor de la
  * compra; el cliente no lo repite.
  */
-export const resolveWithPurchaseSchema = z.object({
-    purchaseId: z.string().uuid('Compra inválida'),
-});
+export const resolveWithPurchaseSchema = z
+    .object({
+        purchaseId: z.string().uuid('Compra inválida').optional(),
+        /** C5 · Con «Pedir a proveedores», la solicitud se atiende con una orden de compra. */
+        purchaseOrderId: z.string().uuid('Orden inválida').optional(),
+    })
+    .refine((b) => Boolean(b.purchaseId) !== Boolean(b.purchaseOrderId), { message: 'Elige una compra o una orden, no las dos.' });
 
 export const rejectPurchaseRequestSchema = z.object({
     /**

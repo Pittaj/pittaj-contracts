@@ -14,7 +14,8 @@
 export const PURCHASE_REQUEST_STATUSES = ['BORRADOR', 'PENDIENTE', 'ATENDIDA', 'RECHAZADA'] as const;
 export type PurchaseRequestStatusType = (typeof PURCHASE_REQUEST_STATUSES)[number];
 
-export const PURCHASE_REQUEST_RESOLUTIONS = ['TRANSFER', 'PURCHASE'] as const;
+/** `ORDER` (plan-orden-de-compra-aparte C5): se atendió pidiéndoselo al proveedor con una orden de compra. */
+export const PURCHASE_REQUEST_RESOLUTIONS = ['TRANSFER', 'PURCHASE', 'ORDER'] as const;
 export type PurchaseRequestResolutionType = (typeof PURCHASE_REQUEST_RESOLUTIONS)[number];
 
 export interface PurchaseRequestLineResponse {
