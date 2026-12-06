@@ -16,7 +16,7 @@ describe('series de compras', () => {
     it('para toda la web o por caja sí', () => {
         for (const docType of TIPOS_DE_SERIE_DE_COMPRAS) {
             expect(createDocumentSeriesSchema.safeParse({ ...base, docType, scope: 'GLOBAL' }).success).toBe(true);
-            expect(createDocumentSeriesSchema.safeParse({ ...base, docType, scope: 'BY_REGISTER', scopeKey: 'caja-1' }).success).toBe(true);
+            expect(createDocumentSeriesSchema.safeParse({ ...base, docType, scope: 'BY_REGISTER', scopeKey: 'caja-1', format: 'OC-{serie}-{folio:00000}' }).success).toBe(true);
         }
     });
 
@@ -24,6 +24,12 @@ describe('series de compras', () => {
         const r = createDocumentSeriesSchema.safeParse({ ...base, docType: 'PURCHASE_ORDER', scope: 'BY_BRANCH', scopeKey: 'suc-1' });
         expect(r.success).toBe(false);
         expect(r.error?.issues[0]?.message).toMatch(/toda la web o una por caja/);
+    });
+
+    it('la de una caja lleva {serie} en el formato: dos cajas sin red no pueden dar el mismo folio', () => {
+        const r = createDocumentSeriesSchema.safeParse({ ...base, docType: 'PURCHASE', scope: 'BY_REGISTER', scopeKey: 'caja-1', format: 'PED-{folio:0000}' });
+        expect(r.success).toBe(false);
+        expect(r.error?.issues[0]?.path).toEqual(['format']);
     });
 
     it('a los demás tipos no les cambia nada', () => {

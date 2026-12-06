@@ -38,6 +38,10 @@ export type DocumentType = (typeof DOCUMENT_TYPES)[number];
  * (`BY_REGISTER`, la clave es la caja atada al equipo). Una serie por sucursal la tomarían a la vez la
  * web y las computadoras de esa sucursal, así que para estos dos tipos no se admite.
  *
+ * La serie de una caja **se crea desde esa computadora**, con el nombre de serie de la caja (único
+ * por cuenta, `serieDeCaja`), y su formato lleva `{serie}`: dos cajas sin red nunca dan el mismo folio.
+ * La web solo crea la de toda la web.
+ *
  * Sin serie activa, cada punta sigue con el folio de siempre: la serie es para quien quiera otro
  * prefijo u otro número de arranque, no un requisito.
  */
@@ -84,6 +88,7 @@ const ERROR_MESSAGES = {
     FORMAT_NEEDS_FOLIO: 'El formato debe contener el placeholder {folio}',
     START_FOLIO_MIN: 'El folio inicial debe ser 0 o mayor',
     SCOPE_DE_COMPRAS: 'Las compras y las órdenes de compra llevan una serie para toda la web o una por caja, no por sucursal',
+    FORMATO_DE_CAJA_DE_COMPRAS: 'La serie de una caja tiene que llevar {serie} en el formato: es lo que impide que dos cajas emitan el mismo folio',
 } as const;
 
 const baseSeriesFields = {
@@ -128,6 +133,10 @@ export const createDocumentSeriesSchema = z
     .refine((v) => !esSerieDeCompras(v.docType) || v.scope !== 'BY_BRANCH', {
         message: ERROR_MESSAGES.SCOPE_DE_COMPRAS,
         path: ['scope'],
+    })
+    .refine((v) => !esSerieDeCompras(v.docType) || v.scope !== 'BY_REGISTER' || v.format.includes('{serie}'), {
+        message: ERROR_MESSAGES.FORMATO_DE_CAJA_DE_COMPRAS,
+        path: ['format'],
     });
 
 export type CreateDocumentSeriesRequest = z.infer<typeof createDocumentSeriesSchema>;
