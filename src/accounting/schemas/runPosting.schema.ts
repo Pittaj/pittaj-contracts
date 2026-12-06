@@ -49,6 +49,8 @@ export const POSTING_SWEEPS = [
     // El espejo del cobro: acredita el IVA de una compra a crédito cuando se paga. No registra
     // el pago —eso lo hace el movimiento bancario—, solo reclasifica el impuesto.
     { key: 'purchase-payments', label: 'Pagos a proveedores (IVA acreditable)' },
+    // C7 · Pagar en divisa a otro tipo de cambio que el de la compra: pérdida o utilidad cambiaria.
+    { key: 'exchange-differences', label: 'Diferencias cambiarias de pagos en divisa' },
     // D7g: lo que tus clientes te retienen en las facturas pasa a impuestos a favor.
     { key: 'sale-withholdings', label: 'Retenciones de tus clientes en facturas' },
     // D7e: bonificaciones y descuentos sin devolución, con su nota de crédito timbrada.
