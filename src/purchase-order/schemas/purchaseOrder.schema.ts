@@ -91,6 +91,19 @@ export const cancelPurchaseOrderSchema = z
 /** POST /api/purchases/orders/:id/reopen — deshace «cerrar con faltante». */
 export const reopenPurchaseOrderSchema = z.object({ version }).strict();
 
+/**
+ * C7 · POST /api/purchases/orders/:id/email — se le manda la orden al proveedor por correo. No cambia
+ * la orden: «Enviar» (borrador → enviada) es otro acto. Responder el correo le llega al negocio.
+ */
+export const emailPurchaseOrderSchema = z
+    .object({
+        to: z.string().trim().email({ message: 'Escribe un correo válido' }).max(254),
+        /** Unas líneas de quien la manda, arriba de la orden. */
+        mensaje: z.string().trim().max(1000).nullish(),
+    })
+    .strict();
+export type EmailPurchaseOrderInput = z.infer<typeof emailPurchaseOrderSchema>;
+
 /** GET /api/purchases/orders */
 export const getPurchaseOrdersSchema = z
     .object({
