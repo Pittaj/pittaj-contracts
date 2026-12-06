@@ -130,6 +130,8 @@ export const cfdiResolvedConceptoSchema = cfdiConceptoSchema
          * (`unidadDelConcepto`); `null` = la base; texto = esa alterna. Se recuerda para el proveedor.
          */
         unitName: z.string().trim().max(50).nullable().optional(),
+        /** plan-orden-de-compra-aparte (OC-4): el renglón de la orden que este concepto surte. */
+        purchaseOrderLineId: z.string().uuid({ message: ERROR_MESSAGES.ID_INVALID_UUID }).nullish(),
     })
     .strict();
 
@@ -151,6 +153,9 @@ export const createPurchaseFromCfdiSchema = z
          * es obligatorio: sin comprobante guardado no hay «desde el comprobante».
          */
         cfdiId: z.string().uuid({ message: ERROR_MESSAGES.ID_INVALID_UUID }),
+
+        /** plan-orden-de-compra-aparte (OC-4): «Llegó un CFDI» de una orden abierta; la compra nace enlazada. */
+        purchaseOrderId: z.string().uuid({ message: ERROR_MESSAGES.ID_INVALID_UUID }).nullish(),
 
         /**
          * Proveedor del catálogo.

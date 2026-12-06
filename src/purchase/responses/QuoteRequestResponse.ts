@@ -89,4 +89,11 @@ export interface CreatePurchasesFromQuoteResponse {
         readonly supplierName: string;
         readonly total: number;
     }>;
+    /** Con `como: 'ORDENES'`: las órdenes que nacieron (y `purchases` va vacío). */
+    readonly orders?: ReadonlyArray<{
+        readonly id: string;
+        readonly orderNumber: string;
+        readonly supplierName: string;
+        readonly total: number;
+    }>;
 }

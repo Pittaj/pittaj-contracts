@@ -84,6 +84,12 @@ export const inviteSupplierSchema = z.object({
 
 export const createPurchasesFromQuoteSchema = z.object({
     /**
+     * plan-orden-de-compra-aparte (OC-10): qué nace de la comparación. `ORDENES` cuando el negocio
+     * usa «Pedir a proveedores» —lo que sale de aquí es una petición, no una compra—; `COMPRAS` sin
+     * ella, como siempre. Ausente = `COMPRAS`: un cliente viejo sigue funcionando igual.
+     */
+    como: z.enum(['COMPRAS', 'ORDENES']).optional().default('COMPRAS'),
+    /**
      * Qué renglón se le compra a quién.
      *
      * Se manda explícito y no se deduce del mejor precio: la pantalla propone el reparto, pero
