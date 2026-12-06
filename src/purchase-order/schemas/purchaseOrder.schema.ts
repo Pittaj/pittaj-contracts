@@ -45,13 +45,19 @@ export type PurchaseOrderLineInput = z.infer<typeof purchaseOrderLineInputSchema
 
 const cabecera = {
     supplierId: z.string().uuid({ message: MSG.SUPPLIER }),
+    /** Snapshot del nombre al pedirle, como en la compra. */
+    supplierName: z.string().trim().min(1, { message: MSG.SUPPLIER }).max(200),
     warehouseId: z.string().uuid({ message: MSG.WAREHOUSE }),
+    /** La sucursal de la bodega: por donde se parte el alcance. */
+    locationId: z.string().uuid().nullish(),
+    /** La empresa, si el negocio tiene varias. La resuelve quien guarda si no viene. */
+    companyId: z.string().uuid().nullish(),
     expectedDate: fechaCivilEntranteSchema.nullish(),
     notes: z.string().trim().max(1000).nullish(),
     lines: z.array(purchaseOrderLineInputSchema).min(1, { message: MSG.LINES }).max(500),
 };
 
-/** POST /api/purchase-orders — nace en borrador. */
+/** POST /api/purchases/orders — nace en borrador. */
 export const createPurchaseOrderSchema = z
     .object({
         /** Generado en origen (patrón de la casa, sync-ready). El folio lo asigna quien guarda. */
@@ -65,27 +71,27 @@ export const createPurchaseOrderSchema = z
     .strict();
 export type CreatePurchaseOrderInput = z.infer<typeof createPurchaseOrderSchema>;
 
-/** PUT /api/purchase-orders/:id — solo en borrador. */
+/** PUT /api/purchases/orders/:id — solo en borrador. */
 export const updatePurchaseOrderSchema = z.object({ ...cabecera, version }).strict();
 export type UpdatePurchaseOrderInput = z.infer<typeof updatePurchaseOrderSchema>;
 
-/** POST /api/purchase-orders/:id/send */
+/** POST /api/purchases/orders/:id/send */
 export const sendPurchaseOrderSchema = z.object({ version }).strict();
 
-/** POST /api/purchase-orders/:id/close — OC-6: cerrar con faltante. */
+/** POST /api/purchases/orders/:id/close — OC-6: cerrar con faltante. */
 export const closePurchaseOrderSchema = z
     .object({ version, reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) })
     .strict();
 
-/** POST /api/purchase-orders/:id/cancel — solo si ninguna compra salió de ella. */
+/** POST /api/purchases/orders/:id/cancel — solo si ninguna compra salió de ella. */
 export const cancelPurchaseOrderSchema = z
     .object({ version, reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) })
     .strict();
 
-/** POST /api/purchase-orders/:id/reopen — deshace «cerrar con faltante». */
+/** POST /api/purchases/orders/:id/reopen — deshace «cerrar con faltante». */
 export const reopenPurchaseOrderSchema = z.object({ version }).strict();
 
-/** GET /api/purchase-orders */
+/** GET /api/purchases/orders */
 export const getPurchaseOrdersSchema = z
     .object({
         estado: z.enum(ESTADOS_DE_LA_ORDEN).optional(),
@@ -98,3 +104,40 @@ export const getPurchaseOrdersSchema = z
     })
     .strict();
 export type GetPurchaseOrdersQuery = z.infer<typeof getPurchaseOrdersSchema>;
+
+/**
+ * POST /api/purchases/orders/:id/purchases — la compra nace de la orden (OC-4).
+ *
+ * - «Recibir lo que llegó» (`recibir: true`): la compra nace con lo que llegó y su recepción.
+ * - «Llegó un CFDI» (`recibir: false` con `invoice`): la compra nace con el CFDI y queda por recibir.
+ *
+ * Los ids los genera quien llama: reintentar con los mismos retoma donde quedó (la compra ya creada
+ * no se duplica y la entrega ya aplicada no se aplica dos veces).
+ */
+export const purchaseFromOrderSchema = z
+    .object({
+        purchaseId: z.string().uuid({ message: MSG.UUID }),
+        /** El id de la recepción, si se recibe. */
+        receptionId: z.string().uuid({ message: MSG.UUID }).optional(),
+        recibir: z.boolean().default(true),
+        remittance: z.string().trim().max(60).nullish(),
+        invoice: z
+            .object({
+                uuid: z.string().trim().max(50).nullish(),
+                folio: z.string().trim().max(60).nullish(),
+                date: fechaCivilEntranteSchema.nullish(),
+                paymentMethod: z.enum(['PUE', 'PPD']).nullish(),
+                paymentForm: z.string().trim().max(3).nullish(),
+            })
+            .strict()
+            .nullish(),
+        lines: z
+            .array(z.object({ purchaseOrderLineId: z.string().uuid({ message: MSG.UUID }), quantity: z.number().positive({ message: MSG.QTY }) }).strict())
+            .min(1, { message: MSG.LINES }),
+        /** OC-6 al mismo tiempo: lo que no llegó ya no se espera. */
+        cerrarConFaltante: z.object({ reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) }).strict().nullish(),
+    })
+    .strict()
+    .refine((v) => !v.recibir || !!v.receptionId, { message: 'Para recibir hace falta el id de la recepción', path: ['receptionId'] })
+    .refine((v) => v.recibir || !!(v.invoice?.uuid || v.invoice?.folio), { message: 'Sin recibir, la compra nace con su CFDI: indica el UUID o el folio', path: ['invoice'] });
+export type PurchaseFromOrderInput = z.infer<typeof purchaseFromOrderSchema>;

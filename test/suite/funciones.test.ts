@@ -78,8 +78,8 @@ describe('Esencial', () => {
         expect([...Object.values(v.apps), ...Object.values(v.modulos)].every((x) => x === false)).toBe(true);
     });
 
-    it('deja 71 de los 177 módulos a la vista', () => {
-        expect(CLAVES_DE_MODULO.length).toBe(177);
+    it('deja 71 de los 178 módulos a la vista (las órdenes de compra, apagadas: OC-10)', () => {
+        expect(CLAVES_DE_MODULO.length).toBe(178);
         expect(visibles(v).length).toBe(71);
     });
 
@@ -88,7 +88,8 @@ describe('Esencial', () => {
         expect(apagadas).toEqual(['produccion', 'contabilidad']);
     });
 
-    it('deja lo del mostrador: vender, cobrar, existencias, órdenes de compra y facturas', () => {
+    it('deja lo del mostrador: vender, cobrar, existencias, compras y facturas; las órdenes de compra no', () => {
+        expect(moduloVisible(v, 'compras', 'ordenes-de-compra')).toBe(false);
         for (const k of ['caja/vender', 'caja/cierre', 'inventario/existencias', 'inventario/ajustes', 'compras/ordenes', 'compras/pagos/cxp', 'ventas/facturas', 'fiscal/emitidos', 'bancos/cuentas', 'org/usuarios']) {
             const [app, ...r] = k.split('/');
             expect(moduloVisible(v, app!, r.join('/')), k).toBe(true);

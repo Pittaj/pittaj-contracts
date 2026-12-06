@@ -148,6 +148,13 @@ export interface CfdiBatchPreviewItem {
         readonly totalDeLaCompra: number;
         readonly motivo: string | null;
     };
+    /**
+     * plan-orden-de-compra-aparte C3c · Las órdenes abiertas del proveedor que piden estos
+     * productos, la que más conceptos cubre primero. La pantalla propone la primera («De la orden
+     * OC-…»); aceptarla manda `purchaseOrderId` y cada `purchaseOrderLineId` de su `asignacion`.
+     * Ausente = el servidor no lo sabe (viejo, o sin proveedor).
+     */
+    readonly ordenesQueCuadran?: readonly import('../../purchase-order/ordenesQueCuadran.js').OrdenQueCuadra[];
     /** Si el motivo es `YA_CAPTURADO`, la compra que ya lo ampara. */
     readonly compraExistente: { readonly id: string; readonly purchaseNumber: string } | null;
 

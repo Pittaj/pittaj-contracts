@@ -54,6 +54,11 @@ export interface CfdiMatchResponse {
     readonly matched: number;
     readonly unmatched: number;
     readonly documentCharges: number;
+    /**
+     * plan-orden-de-compra-aparte C1d · Las órdenes abiertas del mismo proveedor que piden los
+     * productos del comprobante (`ordenesQueCuadran`). Opcional: un servidor viejo no lo manda.
+     */
+    readonly ordenesQueCuadran?: readonly import('../../purchase-order/ordenesQueCuadran.js').OrdenQueCuadra[];
 }
 
 /** POST /api/purchases/from-cfdi. */

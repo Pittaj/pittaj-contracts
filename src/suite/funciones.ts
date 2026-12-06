@@ -182,6 +182,16 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
         modulos: [m('compras', 'reabastecimiento'), m('compras', 'solicitudes')],
     },
     {
+        // plan-orden-de-compra-aparte · OC-10: pedirle al proveedor antes de comprar. Apagada en
+        // Esencial: la compra de mostrador no pasa por una orden (OC-7).
+        id: 'compras.ordenes',
+        nombre: 'Pedir a proveedores',
+        appId: 'compras',
+        descripcion: 'Órdenes de compra: lo que pides, lo que va llegando y lo que falta, aparte de lo que compras.',
+        teSirveSi: 'le pides a tus proveedores y te entregan después',
+        modulos: [m('compras', 'ordenes-de-compra')],
+    },
+    {
         id: 'compras.cotizaciones',
         nombre: 'Cotizar con proveedores',
         appId: 'compras',
@@ -193,7 +203,7 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
         id: 'compras.recepciones',
         nombre: 'Recepciones parciales',
         appId: 'compras',
-        descripcion: 'Recibe una orden en varias entregas y lleva lo que falta.',
+        descripcion: 'Recibe una compra en varias entregas y lleva lo que falta.',
         teSirveSi: 'tus proveedores te entregan por partes',
         modulos: [m('compras', 'recepciones')],
     },

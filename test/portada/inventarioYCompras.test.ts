@@ -129,6 +129,23 @@ describe('portada de Compras', () => {
         ]);
     });
 
+    it('C3d · con órdenes: las atrasadas avisan primero y «por llegar» va en lo comprometido', () => {
+        const p = armarPortadaDeCompras({ ...panorama, ordenes: { porLlegar: 3, atrasadas: 2 } }, 11, 2026, ahora);
+        expect(p.atencion[0]).toMatchObject({ id: 'ordenes_atrasadas', gravedad: 'alta', accion: { ruta: 'ordenes-de-compra' } });
+        expect(p.atencion[0]!.texto).toMatch(/^2 órdenes de compra atrasadas/);
+        const comprometido = p.cifras.find((c) => c.id === 'comprometido')!;
+        expect(comprometido.detalle).toMatch(/^3 órdenes por llegar/);
+        expect(comprometido.enlace?.ruta).toBe('ordenes-de-compra');
+        expect(p.accesos.map((a) => a.ruta)).toContain('ordenes-de-compra');
+    });
+
+    it('C3d · sin órdenes en el panorama (escritorio hasta C4): ni aviso ni acceso a órdenes', () => {
+        const p = armarPortadaDeCompras(panorama, 11, 2026, ahora);
+        expect(p.atencion.some((a) => a.id === 'ordenes_atrasadas')).toBe(false);
+        expect(p.accesos.map((a) => a.ruta)).not.toContain('ordenes-de-compra');
+        expect(p.accesos.find((a) => a.ruta === 'ordenes')?.texto).toBe('Compras');
+    });
+
     it('sin proveedores: primeros pasos', () => {
         const p = armarPortadaDeCompras({ ...panorama, atencion: { ...panorama.atencion, proveedores: 0 } }, 11, 2026, ahora);
         expect(p.primerosPasos!.pasos.map((x) => x.ruta)).toEqual(['proveedores', 'productos', 'ordenes']);

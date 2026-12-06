@@ -145,7 +145,11 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'reabastecimiento', nombre: 'Reabastecimiento' },
             { ruta: 'solicitudes', nombre: 'Solicitudes' },
             { ruta: 'cotizaciones', nombre: 'Cotizaciones' },
-            { ruta: 'ordenes', nombre: 'Órdenes de Compra' },
+            // plan-orden-de-compra-aparte: lo que se le pide al proveedor (la función «Pedir a proveedores»).
+            { ruta: 'ordenes-de-compra', nombre: 'Órdenes de compra' },
+            // La compra y el gasto. La ruta se quedó en `ordenes` a propósito (2026-12-06): mudarla
+            // rompía los enlaces a `/compras/ordenes/:id`; lo que cambió es el nombre.
+            { ruta: 'ordenes', nombre: 'Compras' },
             { ruta: 'gastos', nombre: 'Gastos' },
             { ruta: 'recepciones', nombre: 'Recepciones' },
             { ruta: 'devoluciones', nombre: 'Devoluciones a Proveedor' },

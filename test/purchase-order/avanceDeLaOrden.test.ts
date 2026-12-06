@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { avanceDeLaOrden, type RenglonDeCompraParaAvance } from '../../src/purchase-order/avanceDeLaOrden';
-import { createPurchaseOrderSchema } from '../../src/purchase-order/schemas/purchaseOrder.schema';
+import { ordenesQueCuadran } from '../../src/purchase-order/ordenesQueCuadran';
+import { createPurchaseOrderSchema, purchaseFromOrderSchema } from '../../src/purchase-order/schemas/purchaseOrder.schema';
 
 // 40 cajas de aceite y 30 bultos de arroz.
 const renglones = [
@@ -86,6 +87,7 @@ describe('createPurchaseOrderSchema', () => {
     const base = {
         id: '00000000-0000-4000-8000-000000000001',
         supplierId: '00000000-0000-4000-8000-000000000002',
+        supplierName: 'Abarrotes del Valle',
         warehouseId: '00000000-0000-4000-8000-000000000003',
         lines: [{ productName: 'Aceite 1 L', quantity: 40, unitCost: 300, taxPercent: 0.16 }],
     };
@@ -102,5 +104,48 @@ describe('createPurchaseOrderSchema', () => {
 
     it('pide al menos un renglón', () => {
         expect(() => createPurchaseOrderSchema.parse({ ...base, lines: [] })).toThrow();
+    });
+});
+
+describe('purchaseFromOrderSchema', () => {
+    const linea = { purchaseOrderLineId: '00000000-0000-4000-8000-000000000009', quantity: 40 };
+    const compra = '00000000-0000-4000-8000-000000000010';
+
+    it('recibir pide el id de la recepción', () => {
+        expect(() => purchaseFromOrderSchema.parse({ purchaseId: compra, lines: [linea] })).toThrow(/recepción/);
+        expect(purchaseFromOrderSchema.parse({ purchaseId: compra, receptionId: compra, lines: [linea] }).recibir).toBe(true);
+    });
+
+    it('sin recibir, la compra nace con su CFDI', () => {
+        expect(() => purchaseFromOrderSchema.parse({ purchaseId: compra, recibir: false, lines: [linea] })).toThrow(/CFDI/);
+        expect(purchaseFromOrderSchema.parse({ purchaseId: compra, recibir: false, invoice: { uuid: 'ABC' }, lines: [linea] }).recibir).toBe(false);
+    });
+});
+
+describe('ordenesQueCuadran', () => {
+    const orden = (id: string, fecha: string | null, renglones: { id: string; productId: string; pendiente: number }[]) => ({ id, orderNumber: id, expectedDate: fecha, renglones });
+
+    it('propone la orden que cubre más conceptos, y asigna cada concepto a su renglón pendiente', () => {
+        const r = ordenesQueCuadran(
+            [{ productId: 'aceite' }, { productId: 'arroz' }, { productId: null }],
+            [
+                orden('OC-1', '2026-12-01', [{ id: 'a1', productId: 'aceite', pendiente: 40 }]),
+                orden('OC-2', '2026-12-09', [{ id: 'a2', productId: 'aceite', pendiente: 40 }, { id: 'r2', productId: 'arroz', pendiente: 30 }]),
+            ],
+        );
+        expect(r.map((o) => o.orderNumber)).toEqual(['OC-2', 'OC-1']);
+        expect(r[0]!.asignacion).toEqual([{ concepto: 0, purchaseOrderLineId: 'a2' }, { concepto: 1, purchaseOrderLineId: 'r2' }]);
+    });
+
+    it('lo que ya no está pendiente no cuadra; a igual cobertura, la que debía llegar antes', () => {
+        const r = ordenesQueCuadran(
+            [{ productId: 'aceite' }],
+            [
+                orden('OC-3', '2026-12-09', [{ id: 'x', productId: 'aceite', pendiente: 5 }]),
+                orden('OC-4', '2026-12-01', [{ id: 'y', productId: 'aceite', pendiente: 5 }]),
+                orden('OC-5', '2026-11-01', [{ id: 'z', productId: 'aceite', pendiente: 0 }]),
+            ],
+        );
+        expect(r.map((o) => o.orderNumber)).toEqual(['OC-4', 'OC-3']);
     });
 });

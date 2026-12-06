@@ -77,7 +77,7 @@ const MODULOS_APAGADOS_EN_SOLO_LIBROS: readonly string[] = [
     ...['cotizaciones', 'pedidos', 'remisiones', 'devoluciones', 'listas-precios', 'promociones', 'reportes/por-producto'].map(
         (r) => claveDeModulo('ventas', r),
     ),
-    ...['reabastecimiento', 'solicitudes', 'cotizaciones', 'ordenes', 'recepciones', 'devoluciones', 'productos', 'reportes/por-producto'].map(
+    ...['reabastecimiento', 'solicitudes', 'cotizaciones', 'ordenes-de-compra', 'ordenes', 'recepciones', 'devoluciones', 'productos', 'reportes/por-producto'].map(
         (r) => claveDeModulo('compras', r),
     ),
     claveDeModulo('contabilidad', 'inventario'),
