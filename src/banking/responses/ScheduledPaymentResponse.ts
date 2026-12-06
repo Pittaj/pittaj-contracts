@@ -89,4 +89,10 @@ export interface CashProjectionResponse {
   /** Cuántas obligaciones vivas lo componen. */
   readonly scheduledCount: number;
   readonly currency: string;
+  /**
+   * plan-orden-de-compra-aparte C5 · Lo pedido en órdenes abiertas que todavía no es compra (al precio
+   * pactado). **No entra en la curva**: una orden no es deuda (OC-1); lo será cuando llegue la
+   * mercancía o su CFDI. Se enseña aparte para que no sorprenda. Ausente = el servidor no lo sabe.
+   */
+  readonly pedidoSinCompra?: { readonly total: number; readonly ordenes: number };
 }
