@@ -160,8 +160,8 @@ export const purchaseFromOrderSchema = z
             .min(1, { message: MSG.LINES }),
         /**
          * C7 · Pesos por unidad de la moneda de la orden, si no es en pesos: la compra se registra en
-         * pesos a este tipo de cambio y guarda el importe original. Sin él, el del día en Monedas;
-         * si tampoco hay, la compra no nace (no se inventa un tipo de cambio).
+         * pesos a este tipo de cambio y guarda el importe original. La pantalla lo propone desde
+         * Monedas (`tipoDeCambioAl`) y se puede corregir; sin él, la compra no nace (no se inventa).
          */
         exchangeRate: z.number().positive({ message: 'El tipo de cambio va en positivo' }).max(1_000_000).nullish(),
         /** OC-6 al mismo tiempo: lo que no llegó ya no se espera. */
