@@ -104,3 +104,40 @@ export const getPurchaseOrdersSchema = z
     })
     .strict();
 export type GetPurchaseOrdersQuery = z.infer<typeof getPurchaseOrdersSchema>;
+
+/**
+ * POST /api/purchases/orders/:id/purchases — la compra nace de la orden (OC-4).
+ *
+ * - «Recibir lo que llegó» (`recibir: true`): la compra nace con lo que llegó y su recepción.
+ * - «Llegó un CFDI» (`recibir: false` con `invoice`): la compra nace con el CFDI y queda por recibir.
+ *
+ * Los ids los genera quien llama: reintentar con los mismos retoma donde quedó (la compra ya creada
+ * no se duplica y la entrega ya aplicada no se aplica dos veces).
+ */
+export const purchaseFromOrderSchema = z
+    .object({
+        purchaseId: z.string().uuid({ message: MSG.UUID }),
+        /** El id de la recepción, si se recibe. */
+        receptionId: z.string().uuid({ message: MSG.UUID }).optional(),
+        recibir: z.boolean().default(true),
+        remittance: z.string().trim().max(60).nullish(),
+        invoice: z
+            .object({
+                uuid: z.string().trim().max(50).nullish(),
+                folio: z.string().trim().max(60).nullish(),
+                date: fechaCivilEntranteSchema.nullish(),
+                paymentMethod: z.enum(['PUE', 'PPD']).nullish(),
+                paymentForm: z.string().trim().max(3).nullish(),
+            })
+            .strict()
+            .nullish(),
+        lines: z
+            .array(z.object({ purchaseOrderLineId: z.string().uuid({ message: MSG.UUID }), quantity: z.number().positive({ message: MSG.QTY }) }).strict())
+            .min(1, { message: MSG.LINES }),
+        /** OC-6 al mismo tiempo: lo que no llegó ya no se espera. */
+        cerrarConFaltante: z.object({ reason: z.string().trim().min(1, { message: MSG.REASON }).max(500) }).strict().nullish(),
+    })
+    .strict()
+    .refine((v) => !v.recibir || !!v.receptionId, { message: 'Para recibir hace falta el id de la recepción', path: ['receptionId'] })
+    .refine((v) => v.recibir || !!(v.invoice?.uuid || v.invoice?.folio), { message: 'Sin recibir, la compra nace con su CFDI: indica el UUID o el folio', path: ['invoice'] });
+export type PurchaseFromOrderInput = z.infer<typeof purchaseFromOrderSchema>;

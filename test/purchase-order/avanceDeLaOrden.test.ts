@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { avanceDeLaOrden, type RenglonDeCompraParaAvance } from '../../src/purchase-order/avanceDeLaOrden';
-import { createPurchaseOrderSchema } from '../../src/purchase-order/schemas/purchaseOrder.schema';
+import { createPurchaseOrderSchema, purchaseFromOrderSchema } from '../../src/purchase-order/schemas/purchaseOrder.schema';
 
 // 40 cajas de aceite y 30 bultos de arroz.
 const renglones = [
@@ -103,5 +103,20 @@ describe('createPurchaseOrderSchema', () => {
 
     it('pide al menos un renglón', () => {
         expect(() => createPurchaseOrderSchema.parse({ ...base, lines: [] })).toThrow();
+    });
+});
+
+describe('purchaseFromOrderSchema', () => {
+    const linea = { purchaseOrderLineId: '00000000-0000-4000-8000-000000000009', quantity: 40 };
+    const compra = '00000000-0000-4000-8000-000000000010';
+
+    it('recibir pide el id de la recepción', () => {
+        expect(() => purchaseFromOrderSchema.parse({ purchaseId: compra, lines: [linea] })).toThrow(/recepción/);
+        expect(purchaseFromOrderSchema.parse({ purchaseId: compra, receptionId: compra, lines: [linea] }).recibir).toBe(true);
+    });
+
+    it('sin recibir, la compra nace con su CFDI', () => {
+        expect(() => purchaseFromOrderSchema.parse({ purchaseId: compra, recibir: false, lines: [linea] })).toThrow(/CFDI/);
+        expect(purchaseFromOrderSchema.parse({ purchaseId: compra, recibir: false, invoice: { uuid: 'ABC' }, lines: [linea] }).recibir).toBe(false);
     });
 });
