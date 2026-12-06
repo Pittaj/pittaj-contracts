@@ -46,6 +46,8 @@ export interface SupplierPaymentResponse {
     readonly aplicado: number;
     /** Lo que quedó sin documento: el anticipo. **Derivado.** */
     readonly sinAplicar: number;
+    /** C7 · La orden de la que es anticipo, o null. */
+    readonly purchaseOrderId: string | null;
 
     readonly createdAt: string;
     readonly version: number;

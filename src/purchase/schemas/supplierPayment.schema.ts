@@ -39,7 +39,24 @@ export const registrarPagoSchema = z.object({
      * A qué documentos se aplica. Puede ir vacío: eso es un anticipo, y se aplica después.
      */
     applications: z.array(aplicacionSchema).max(50).optional(),
+    /**
+     * C7 · El anticipo es de esta orden de compra: se aplica solo a las compras que nazcan de ella.
+     * Referencia blanda: el pago no manda sobre la orden.
+     */
+    purchaseOrderId: z.string().uuid().nullish(),
 });
+
+/**
+ * C7 · POST /api/purchases/supplier-payments/:id/apply — lo que quedó sin aplicar de un pago (el
+ * anticipo, el saldo a favor) se reparte después entre documentos. Nunca más de lo que sobra.
+ */
+export const aplicarPagoSchema = z
+    .object({
+        version: z.number().int().min(1),
+        applications: z.array(aplicacionSchema).min(1).max(50),
+    })
+    .strict();
+export type AplicarPagoRequest = z.infer<typeof aplicarPagoSchema>;
 
 export const revertirPagoSchema = z.object({
     /** Obligatorio: sin motivo, dentro de un mes nadie sabrá qué pasó con ese dinero. */
