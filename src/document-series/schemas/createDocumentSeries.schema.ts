@@ -23,8 +23,29 @@ export const DOCUMENT_TYPES = [
     'ADJUSTMENT',
     'QUOTE',
     'ORDER',
+    /** C7 · El folio de una compra (`CW-#####` / `CS1-#####` si no hay serie). */
+    'PURCHASE',
+    /** C7 · El folio de una orden de compra (`OC-#####` / `OC-{equipo}-#####` si no hay serie). */
+    'PURCHASE_ORDER',
 ] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+/**
+ * C7 · Compras y órdenes de compra: **dónde** se puede configurar su serie, y por qué solo ahí.
+ *
+ * ADR-018: cada serie, un solo asignador. La nube folia lo que nace en la web sobre la serie
+ * **GLOBAL** («Toda la web»); cada computadora folia lo suyo sin red sobre la serie **de su caja**
+ * (`BY_REGISTER`, la clave es la caja atada al equipo). Una serie por sucursal la tomarían a la vez la
+ * web y las computadoras de esa sucursal, así que para estos dos tipos no se admite.
+ *
+ * Sin serie activa, cada punta sigue con el folio de siempre: la serie es para quien quiera otro
+ * prefijo u otro número de arranque, no un requisito.
+ */
+export const TIPOS_DE_SERIE_DE_COMPRAS = ['PURCHASE', 'PURCHASE_ORDER'] as const satisfies readonly DocumentType[];
+
+export function esSerieDeCompras(t: string): boolean {
+    return (TIPOS_DE_SERIE_DE_COMPRAS as readonly string[]).includes(t);
+}
 
 /**
  * Los comprobantes que timbra el PAC (factura y complemento de pago). Su serie y su folio NO salen
@@ -62,6 +83,7 @@ const ERROR_MESSAGES = {
     FORMAT_TOO_LONG: 'El formato no puede exceder 100 caracteres',
     FORMAT_NEEDS_FOLIO: 'El formato debe contener el placeholder {folio}',
     START_FOLIO_MIN: 'El folio inicial debe ser 0 o mayor',
+    SCOPE_DE_COMPRAS: 'Las compras y las órdenes de compra llevan una serie para toda la web o una por caja, no por sucursal',
 } as const;
 
 const baseSeriesFields = {
@@ -102,7 +124,11 @@ export const createDocumentSeriesSchema = z
         /** Folio inicial (inmutable tras crear). */
         startFolio: z.number().int().min(0, { message: ERROR_MESSAGES.START_FOLIO_MIN }).optional().default(0),
     })
-    .strict();
+    .strict()
+    .refine((v) => !esSerieDeCompras(v.docType) || v.scope !== 'BY_BRANCH', {
+        message: ERROR_MESSAGES.SCOPE_DE_COMPRAS,
+        path: ['scope'],
+    });
 
 export type CreateDocumentSeriesRequest = z.infer<typeof createDocumentSeriesSchema>;
 
