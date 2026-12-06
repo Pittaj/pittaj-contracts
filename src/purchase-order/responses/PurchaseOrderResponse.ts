@@ -99,3 +99,11 @@ export interface GetPurchaseOrdersResponse {
     readonly atrasadas: number;
     readonly borradores: number;
 }
+
+/**
+ * La orden tal como viaja por sync (`entityType: 'purchase-order'`). Es la orden guardada, sin lo
+ * derivado: el estado, el avance y las compras los calcula cada punta con `avanceDeLaOrden`.
+ */
+export type PurchaseOrderSyncDto = Omit<PurchaseOrderResponse, 'estado' | 'avance' | 'compras'> & {
+    readonly updatedAt: string;
+};
