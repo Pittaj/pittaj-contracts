@@ -203,7 +203,7 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
         id: 'compras.recepciones',
         nombre: 'Recepciones parciales',
         appId: 'compras',
-        descripcion: 'Recibe una orden en varias entregas y lleva lo que falta.',
+        descripcion: 'Recibe una compra en varias entregas y lleva lo que falta.',
         teSirveSi: 'tus proveedores te entregan por partes',
         modulos: [m('compras', 'recepciones')],
     },
