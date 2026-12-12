@@ -63,7 +63,8 @@ export function ajustarImpuestoAlVender<T extends ImpuestoParaVender>(impuesto: 
     if (!contexto) return impuesto;
     let ajustado = impuesto;
     const factor = (impuesto.satFactor ?? '').trim().toLowerCase();
-    if (impuesto.kind === 'IVA' && factor === 'tasa' && casi(impuesto.rate, 0.16) && vendeConIvaDeFrontera(contexto)) {
+    // El IVA siempre es por tasa: un impuesto viejo sin factor capturado cuenta como «Tasa».
+    if (impuesto.kind === 'IVA' && (factor === 'tasa' || factor === '') && casi(impuesto.rate, 0.16) && vendeConIvaDeFrontera(contexto)) {
         ajustado = { ...ajustado, rate: TASA_IVA_FRONTERA };
     }
     if (impuesto.ieps && !empresaCausaIeps(contexto.iepsCategorias, impuesto.ieps.categoria)) {

@@ -39,6 +39,11 @@ describe('IM-6 · IVA de la frontera', () => {
         expect(ajustarImpuestoAlVender(conIepsJ, frontera).ieps).toEqual(conIepsJ.ieps);
     });
 
+    it('un IVA 16 viejo sin factor capturado también baja al 8 %', () => {
+        const sinFactor = { kind: 'IVA', rate: 0.16, satFactor: null, ieps: null };
+        expect(ajustarImpuestoAlVender(sinFactor, ctx({ estimuloFrontera: true, regionFronteriza: 'NORTE' })).rate).toBe(0.08);
+    });
+
     it('sin contexto (no se sabe dónde se vende): no cambia', () => {
         expect(ajustarImpuestoAlVender(iva16, null)).toBe(iva16);
     });
