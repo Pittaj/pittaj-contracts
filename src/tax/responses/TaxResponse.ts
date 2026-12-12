@@ -37,6 +37,15 @@ export interface TaxResponse {
     /** D8 · Clase del bien (inciso del art. 2o., fr. I LIEPS) de un IEPS; null en los demás. */
     readonly iepsCategoria?: string | null;
 
+    /**
+     * I0 · Clave del impuesto de la ley (`iva.16`, `ieps.j`…), o null si es un especial del negocio.
+     * Los de la ley no se editan: se encienden y se apagan (IM-4).
+     */
+    readonly clave?: string | null;
+
+    /** I0 · Desde cuándo rige la tasa o cuota de un impuesto de la ley (AAAA-MM-DD). */
+    readonly vigenteDesde?: string | null;
+
     /** Si es el impuesto predeterminado del tenant. */
     readonly isDefault: boolean;
 

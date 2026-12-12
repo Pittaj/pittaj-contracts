@@ -21,8 +21,8 @@
  * El escritorio tiene la gemela en `Pittaj.Domain/Tax/IepsDeLaLey.cs`, con los mismos vectores.
  */
 
-/** Las clases de bienes del art. 2o., fr. I (el inciso E está derogado). */
-export const CATEGORIAS_DE_IEPS = ['A', 'B', 'C', 'D', 'F', 'G', 'H', 'I', 'J'] as const;
+/** Las clases de bienes del art. 2o., fr. I (el inciso E está derogado; el K lo agregó el DOF 07-11-2025). */
+export const CATEGORIAS_DE_IEPS = ['A', 'B', 'C', 'D', 'F', 'G', 'H', 'I', 'J', 'K'] as const;
 export type CategoriaDeIeps = (typeof CATEGORIAS_DE_IEPS)[number];
 
 /** Nombre de cada clase, como la ley la enuncia (abreviado donde el inciso es largo). */
@@ -36,6 +36,7 @@ export const NOMBRE_DE_CATEGORIA_DE_IEPS: Record<CategoriaDeIeps, string> = {
     H: 'H) Combustibles fósiles',
     I: 'I) Plaguicidas',
     J: 'J) Alimentos no básicos con densidad calórica de 275 kcal o más por 100 g',
+    K: 'K) Videojuegos con contenido no apto para menores de 18 años',
 };
 
 /** Art. 4o., 2º párrafo: las clases cuyo IEPS trasladado en la adquisición se acredita. */
