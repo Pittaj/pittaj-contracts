@@ -222,3 +222,22 @@ export function validarImpuestoEspecial(impuesto: ImpuestoComparable): { readonl
     }
     return { valido: true };
 }
+
+/** I4 · Una fila del backoffice › Impuestos de la ley (`GET /api/admin/impuestos-de-la-ley`). */
+export interface UsoDeImpuestoDeLaLey {
+    readonly clave: string;
+    /** Negocios que ya lo tienen (sembrado o emparejado). */
+    readonly negocios: number;
+    /** De esos, los que lo tienen encendido. */
+    readonly encendidos: number;
+    /** Negocios con una vigencia anterior a la del catálogo (el job de la ley aún no les llega). */
+    readonly desactualizados: number;
+}
+
+export interface ResumenDeImpuestosDeLaLey {
+    /** Negocios en total. */
+    readonly negocios: number;
+    /** Negocios que ya pasaron por la migración (tienen alguna clave). */
+    readonly migrados: number;
+    readonly impuestos: readonly UsoDeImpuestoDeLaLey[];
+}
