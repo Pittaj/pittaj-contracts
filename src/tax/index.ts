@@ -12,3 +12,4 @@ export * from './impuestosLocales.js';
 export * from './iepsDeLaLey.js';
 export * from './impuestosDeLaLey.js';
 export * from './impuestoAlVender.js';
+export * from './impuestosDelAlta.js';
