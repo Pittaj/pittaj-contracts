@@ -13,6 +13,7 @@
  * @since 11-11-2025
  */
 
+import { REGIONES_FRONTERIZAS } from '../../tax/impuestoAlVender.js';
 import { z } from 'zod';
 import { zonaHorariaSchema } from '../../shared/fechas.js';
 import { businessLineRefSchema } from '../../business-line/schemas/createBusinessLine.schema.js';
@@ -268,6 +269,8 @@ export const CreateLocationSchema = z.object({
    * es «hoy» y en qué fecha cae una venta, un cobro o una entrega de la sucursal.
    */
   timezone: zonaHorariaSchema,
+  /** I2 · IM-6 · Región del estímulo fronterizo de la sucursal. `undefined` = sin cambio; `null` = no está en la frontera. */
+  regionFronteriza: z.enum(REGIONES_FRONTERIZAS).nullish(),
 });
 
 /**

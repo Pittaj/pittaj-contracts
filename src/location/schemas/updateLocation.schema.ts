@@ -1,4 +1,5 @@
 /** @fileoverview Schema Zod para actualización de ubicación. */
+import { REGIONES_FRONTERIZAS } from '../../tax/impuestoAlVender.js';
 import { z } from 'zod';
 import { zonaHorariaSchema } from '../../shared/fechas.js';
 import { businessLineRefSchema } from '../../business-line/schemas/createBusinessLine.schema.js';
@@ -32,6 +33,8 @@ export const updateLocationSchema = z.object({
   defaultBusinessLineId: businessLineRefSchema,
   /** D3 · `undefined` = no cambia; `null` = la de su empresa. */
   timezone: zonaHorariaSchema,
+  /** I2 · IM-6 · Región del estímulo fronterizo de la sucursal. `undefined` = sin cambio; `null` = no está en la frontera. */
+  regionFronteriza: z.enum(REGIONES_FRONTERIZAS).nullish(),
 });
 
 export type UpdateLocationRequest = z.infer<typeof updateLocationSchema>;

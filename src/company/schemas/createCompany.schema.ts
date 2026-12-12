@@ -123,6 +123,8 @@ export const CreateCompanySchema = z.object({
   timezone: zonaHorariaSchema,
   /** D8 · Las clases de IEPS (incisos del art. 2o., fr. I LIEPS) por las que la empresa causa IEPS. */
   iepsCategorias: z.array(z.enum(CATEGORIAS_DE_IEPS)).max(9).optional(),
+  /** I2 · IM-6 · Inscrita en el estímulo de la región fronteriza (IVA 8 %). `undefined` = sin cambio. */
+  estimuloFrontera: z.boolean().optional(),
   /** F2 · Régimen fiscal del SAT con el que timbra la empresa (`undefined` = sin cambio, `null` = limpiar). */
   taxRegime: regimenFiscalSchema,
   /** F2 · CP del lugar de expedición de sus CFDI (`undefined` = sin cambio, `null` = limpiar). */
