@@ -10,3 +10,4 @@ export * from './importesDelRenglonDeVenta.js';
 export * from './retencionesDeLaVenta.js';
 export * from './impuestosLocales.js';
 export * from './iepsDeLaLey.js';
+export * from './impuestosDeLaLey.js';
