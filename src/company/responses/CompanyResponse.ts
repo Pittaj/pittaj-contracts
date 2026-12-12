@@ -63,6 +63,8 @@ export interface CompanyResponse {
   readonly timezone?: string | null;
   /** D8 · Las clases de IEPS por las que la empresa causa IEPS (vacío = no es contribuyente de IEPS). */
   readonly iepsCategorias?: readonly string[];
+  /** I1 · IM-6 · Inscrita en el estímulo de la región fronteriza: sus sucursales de la región venden IVA 16 al 8 %. */
+  readonly estimuloFrontera?: boolean;
   /** F2 · Régimen fiscal del SAT (c_RegimenFiscal); null si aún no se captura. */
   readonly taxRegime?: string | null;
   /** F2 · CP del lugar de expedición de sus CFDI; null si aún no se captura. */

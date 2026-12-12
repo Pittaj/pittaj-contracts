@@ -71,3 +71,19 @@ export function ajustarImpuestoAlVender<T extends ImpuestoParaVender>(impuesto: 
     }
     return ajustado;
 }
+
+/** I2 · Respuesta de `POST /api/taxes/:id/unir`. */
+export interface UnirImpuestoResponse {
+    readonly especialId: string;
+    readonly deLaLeyId: string;
+    readonly clave: string;
+    /** Productos que pasaron al de la ley. */
+    readonly productos: number;
+    readonly heredoPredeterminado: boolean;
+}
+
+/** I2 · Respuesta de `GET /api/taxes/:id/productos` (aviso al apagar, IM-8). */
+export interface ProductosConImpuestoResponse {
+    readonly taxId: string;
+    readonly productos: number;
+}

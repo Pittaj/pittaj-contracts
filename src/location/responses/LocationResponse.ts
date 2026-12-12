@@ -121,6 +121,9 @@ export interface LocationResponse {
   /** D3 · Zona horaria IANA propia (null = la de su empresa). */
   readonly timezone?: string | null;
 
+  /** I1 · IM-6 · Región del estímulo fronterizo (`NORTE` | `SUR`); null = no está en la frontera. */
+  readonly regionFronteriza?: string | null;
+
   /**
    * Indica si la ubicación está activa.
    */
