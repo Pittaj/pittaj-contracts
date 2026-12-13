@@ -5,3 +5,4 @@ export * from './primitives/index.js';
 export * from './unidades.js';
 export * from './cambioDeUnidad.js';
 export * from './precioDesdeCosto.js';
+export * from './carril.js';

@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import {
+    compararPeriodos,
+    diasQueAlcanza,
+    diferenciasDeCampos,
+    esRama,
+    gruposDelCambio,
+    normalizarValor,
+    ventaDiaria,
+} from '../../src/product/carril.js';
+
+describe('carril · cifras', () => {
+    it('compara periodos en por ciento, y sin anterior no inventa', () => {
+        expect(compararPeriodos(112, 100)).toBe(12);
+        expect(compararPeriodos(90, 100)).toBe(-10);
+        expect(compararPeriodos(5, 0)).toBeNull();
+    });
+
+    it('venta diaria y días que alcanza', () => {
+        expect(ventaDiaria(186)).toBeCloseTo(6.2);
+        expect(diasQueAlcanza(72, 6.2)).toBe(11); // 11.6 → no promete el día 12
+        expect(diasQueAlcanza(0, 6.2)).toBe(0);
+        expect(diasQueAlcanza(-3, 6.2)).toBe(0);
+        expect(diasQueAlcanza(72, 0)).toBeNull();
+    });
+});
+
+describe('carril · historial', () => {
+    const base = {
+        name: 'AZUCAR ESTANDAR', sku: null, barcode: '', status: 'ACTIVE', categoryId: 'cat-1',
+        price: { salePrice: 415, costPrice: 398, wholesalePrice: 0, minSalePrice: 0, currency: 'MXN' },
+        inventoryConfig: { trackInventory: true, minStock: 0, maxStock: 0, reorderPoint: 0, unitOfMeasure: 'KG', valuationMethod: 'AVERAGE' },
+        canBeSold: true, version: 13, updatedAt: '2026-12-13',
+    };
+
+    it('registra solo lo que cambió, con su etiqueta y grupo', () => {
+        const despues = { ...base, price: { ...base.price, salePrice: 430 }, version: 14, updatedAt: 'otro' };
+        const cambios = diferenciasDeCampos(base, despues);
+        expect(cambios).toEqual([
+            { ruta: 'price.salePrice', etiqueta: 'Precio de venta', grupo: 'precio', formato: 'dinero', antes: 415, despues: 430 },
+        ]);
+        expect(gruposDelCambio(cambios)).toEqual(['precio']);
+    });
+
+    it('vacío, nulo y ausente son lo mismo; un número como texto no es un cambio', () => {
+        const despues = { ...base, sku: '', barcode: null, price: { ...base.price, salePrice: '415.00' } };
+        expect(diferenciasDeCampos(base, despues)).toEqual([]);
+    });
+
+    it('sin cambios que importen, la lista sale vacía', () => {
+        expect(diferenciasDeCampos(base, { ...base, version: 99, updatedAt: 'x' })).toEqual([]);
+    });
+
+    it('normaliza por formato', () => {
+        expect(normalizarValor(1, 'si-no')).toBe(true);
+        expect(normalizarValor('  ', 'texto')).toBeNull();
+        expect(normalizarValor('12.5', 'dinero')).toBe(12.5);
+    });
+
+    it('una versión que la nube conoció mucho después es una rama', () => {
+        expect(esRama({ ocurrioEn: '2026-12-13T07:52:00Z', recibidoEn: '2026-12-13T09:10:00Z' })).toBe(true);
+        expect(esRama({ ocurrioEn: '2026-12-13T09:10:00Z', recibidoEn: '2026-12-13T09:10:30Z' })).toBe(false);
+    });
+});
