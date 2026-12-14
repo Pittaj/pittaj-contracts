@@ -5,3 +5,4 @@ export * from './emissionSeries.js';
 export * from './fechas.js';
 export * from './idDeterminista.js';
 export * from './historial.js';
+export * from './cifrasDelCarril.js';

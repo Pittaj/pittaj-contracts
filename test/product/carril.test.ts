@@ -106,3 +106,15 @@ describe('receta', () => {
         expect(diff(a, b, CAMPOS_DEL_HISTORIAL.recipe).map((c) => c.despues)).toEqual(['Azúcar × 2.5']);
     });
 });
+
+describe('cadaCuantosDias', () => {
+    it('cuenta días distintos, no tickets', async () => {
+        const { cadaCuantosDias } = await import('../../src/shared/cifrasDelCarril');
+        expect(cadaCuantosDias(['2026-12-01', '2026-12-01T18:00:00Z', '2026-12-07', '2026-12-13'])).toBe(6);
+    });
+    it('con un solo día no hay ritmo', async () => {
+        const { cadaCuantosDias } = await import('../../src/shared/cifrasDelCarril');
+        expect(cadaCuantosDias(['2026-12-01', '2026-12-01'])).toBeNull();
+        expect(cadaCuantosDias([])).toBeNull();
+    });
+});
