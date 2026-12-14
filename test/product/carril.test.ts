@@ -97,3 +97,12 @@ describe('historial de la tanda 3b', () => {
         expect(altaDe('user')).toBe('Alta del usuario');
     });
 });
+
+describe('receta', () => {
+    it('un cambio de cantidad en los ingredientes se ve en el historial', async () => {
+        const { CAMPOS_DEL_HISTORIAL, diferenciasDeCampos: diff, resumenDeIngredientes } = await import('../../src/shared/historial.js');
+        const a = { ingredientes: resumenDeIngredientes([{ componentName: 'Azúcar', quantity: 2 }]) };
+        const b = { ingredientes: resumenDeIngredientes([{ componentName: 'Azúcar', quantity: 2.5 }]) };
+        expect(diff(a, b, CAMPOS_DEL_HISTORIAL.recipe).map((c) => c.despues)).toEqual(['Azúcar × 2.5']);
+    });
+});

@@ -182,7 +182,9 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('outputQuantity', 'Rinde', 'numero'),
         d('notes', 'Notas'),
         d('isActive', 'Activa', 'si-no'),
-        d('lines.length', 'Ingredientes', 'numero'),
+        // Los renglones no caben en un campo: van resumidos («Azúcar × 2 · Harina × 1»), con
+        // `resumenDeIngredientes`. Quien guarda la versión añade `ingredientes` a la respuesta.
+        d('ingredientes', 'Ingredientes'),
     ],
     category: [
         d('name', 'Nombre'),
@@ -229,6 +231,11 @@ const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'compan
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {
     return FEMENINAS.has(entidad);
+}
+
+/** Los ingredientes de una receta en una línea, para su historial: «Azúcar × 2 · Harina × 1». */
+export function resumenDeIngredientes(lines: ReadonlyArray<{ readonly componentName: string; readonly quantity: number }>): string {
+    return lines.map((l) => `${l.componentName} × ${Math.round(l.quantity * 10000) / 10000}`).join(' · ');
 }
 
 /** «Alta del producto», «Alta de la bodega». */
