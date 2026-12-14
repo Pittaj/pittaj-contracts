@@ -19,7 +19,8 @@ export interface DocumentoEnlazado {
 /** Las entidades que guardan historial. El valor es el `entity_type` de `entity_changes`. */
 export type EntidadConHistorial =
     | 'product' | 'customer' | 'supplier' | 'warehouse' | 'category'
-    | 'company' | 'location' | 'user' | 'operator' | 'recipe';
+    | 'company' | 'location' | 'user' | 'operator' | 'recipe'
+    | 'price_list' | 'promotion';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -186,6 +187,37 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         // `resumenDeIngredientes`. Quien guarda la versión añade `ingredientes` a la respuesta.
         d('ingredientes', 'Ingredientes'),
     ],
+    // Se editan en el escritorio: su historial llega con el sync (tanda 4). Los renglones de la
+    // lista van por cuántos son.
+    price_list: [
+        d('name', 'Nombre'),
+        d('status', 'Estado', 'opcion'),
+        d('isDefault', 'Predeterminada', 'si-no'),
+        d('currency', 'Moneda'),
+        d('locationId', 'Sucursal', 'referencia'),
+        d('mode', 'Cómo calcula', 'opcion'),
+        d('formula.base', 'Fórmula: base', 'opcion'),
+        d('formula.operation', 'Fórmula: operación', 'opcion'),
+        d('formula.value', 'Fórmula: valor', 'numero'),
+        d('validFrom', 'Vigente desde'),
+        d('validTo', 'Vigente hasta'),
+        d('items.length', 'Productos con precio', 'numero'),
+    ],
+    promotion: [
+        d('name', 'Nombre'),
+        d('status', 'Estado', 'opcion'),
+        d('type', 'Tipo', 'opcion'),
+        d('scope', 'Aplica a', 'opcion'),
+        d('scopeTargetId', 'A qué', 'referencia'),
+        d('percent', 'Porcentaje', 'porcentaje'),
+        d('amount', 'Descuento', 'dinero'),
+        d('buyQuantity', 'Compra', 'numero'),
+        d('payQuantity', 'Paga', 'numero'),
+        d('specialPrice', 'Precio especial', 'dinero'),
+        d('startDate', 'Desde'),
+        d('endDate', 'Hasta'),
+        d('priority', 'Prioridad', 'numero'),
+    ],
     category: [
         d('name', 'Nombre'),
         d('code', 'Código'),
@@ -210,6 +242,8 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     user: [],
     operator: [],
     recipe: [],
+    price_list: [],
+    promotion: [],
 };
 
 /** «el producto», «el cliente»…: para «Alta del cliente». */
@@ -224,9 +258,11 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     user: 'usuario',
     operator: 'operador',
     recipe: 'receta',
+    price_list: 'lista de precios',
+    promotion: 'promoción',
 };
 
-const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe']);
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion']);
 
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {
