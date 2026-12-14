@@ -17,7 +17,9 @@ export interface DocumentoEnlazado {
 }
 
 /** Las entidades que guardan historial. El valor es el `entity_type` de `entity_changes`. */
-export type EntidadConHistorial = 'product' | 'customer' | 'supplier' | 'warehouse' | 'category';
+export type EntidadConHistorial =
+    | 'product' | 'customer' | 'supplier' | 'warehouse' | 'category'
+    | 'company' | 'location' | 'user' | 'operator' | 'recipe';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -127,6 +129,61 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('responsibleUserId', 'Responsable', 'referencia'),
         d('usesBins', 'Usa ubicaciones', 'si-no'),
     ],
+    company: [
+        d('name', 'Nombre'),
+        d('isDefault', 'Predeterminada', 'si-no'),
+        d('timezone', 'Zona horaria'),
+        d('isActive', 'Activa', 'si-no'),
+        f('legalName', 'Razón social'),
+        f('taxId', 'RFC'),
+        f('taxRegime', 'Régimen fiscal'),
+        f('expeditionZip', 'CP de expedición'),
+        f('estimuloFrontera', 'Estímulo de la frontera', 'si-no'),
+    ],
+    location: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('type', 'Tipo', 'opcion'),
+        d('companyId', 'Empresa', 'referencia'),
+        d('address.street', 'Calle'),
+        d('address.city', 'Ciudad'),
+        d('address.state', 'Estado (domicilio)'),
+        d('address.zipCode', 'Código postal'),
+        d('capabilities.hasPointOfSale', 'Vende (punto de venta)', 'si-no'),
+        d('capabilities.hasInventory', 'Tiene inventario', 'si-no'),
+        d('capabilities.hasProduction', 'Produce', 'si-no'),
+        d('isDefault', 'Predeterminada', 'si-no'),
+        d('defaultBusinessLineId', 'Línea de negocio', 'referencia'),
+        d('timezone', 'Zona horaria'),
+        d('isActive', 'Activa', 'si-no'),
+        f('regionFronteriza', 'Región fronteriza'),
+    ],
+    user: [
+        d('firstName', 'Nombre'),
+        d('lastName', 'Apellido'),
+        d('email', 'Correo'),
+        d('phone', 'Teléfono'),
+        d('status', 'Estado', 'opcion'),
+        d('departmentId', 'Departamento', 'referencia'),
+    ],
+    // Nunca la contraseña ni su sal. Las listas (roles, sucursales) van por cuántas son: el cambio
+    // se ve, aunque no cuáles.
+    operator: [
+        d('displayName', 'Nombre'),
+        d('username', 'Usuario'),
+        d('role', 'Rol', 'opcion'),
+        d('isActive', 'Activo', 'si-no'),
+        d('departmentId', 'Departamento', 'referencia'),
+        d('roleIds.length', 'Roles', 'numero'),
+        d('locationIds.length', 'Sucursales', 'numero'),
+        d('businessLineIds.length', 'Líneas de negocio', 'numero'),
+    ],
+    recipe: [
+        d('outputQuantity', 'Rinde', 'numero'),
+        d('notes', 'Notas'),
+        d('isActive', 'Activa', 'si-no'),
+        d('lines.length', 'Ingredientes', 'numero'),
+    ],
     category: [
         d('name', 'Nombre'),
         d('code', 'Código'),
@@ -146,6 +203,11 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     supplier: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Fiscal' }, { grupo: 'credito', etiqueta: 'Crédito' }],
     warehouse: [],
     category: [],
+    company: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Fiscal' }],
+    location: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Fiscal' }],
+    user: [],
+    operator: [],
+    recipe: [],
 };
 
 /** «el producto», «el cliente»…: para «Alta del cliente». */
@@ -155,13 +217,25 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     supplier: 'proveedor',
     warehouse: 'bodega',
     category: 'categoría',
+    company: 'empresa',
+    location: 'sucursal',
+    user: 'usuario',
+    operator: 'operador',
+    recipe: 'receta',
 };
+
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe']);
+
+/** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
+export function esFemenina(entidad: string): boolean {
+    return FEMENINAS.has(entidad);
+}
 
 /** «Alta del producto», «Alta de la bodega». */
 export function altaDe(entidad: string): string {
     const nombre = NOMBRE_DE_ENTIDAD[entidad as EntidadConHistorial];
     if (!nombre) return 'Alta';
-    const femenina = entidad === 'warehouse' || entidad === 'category';
+    const femenina = esFemenina(entidad);
     return `Alta ${femenina ? 'de la' : 'del'} ${nombre}`;
 }
 

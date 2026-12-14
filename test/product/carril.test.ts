@@ -86,3 +86,14 @@ describe('historial de todas las entidades (tanda 3)', () => {
         expect(diferenciasDeCampos({ price: { salePrice: 10 } }, { price: { salePrice: 12 } }).map((c) => c.ruta)).toEqual(['price.salePrice']);
     });
 });
+
+describe('historial de la tanda 3b', () => {
+    it('el operador nunca guarda la contraseña y las listas van por cuántas son', async () => {
+        const { CAMPOS_DEL_HISTORIAL, diferenciasDeCampos: diff, altaDe } = await import('../../src/shared/historial.js');
+        expect(CAMPOS_DEL_HISTORIAL.operator.some((c) => /password/i.test(c.ruta))).toBe(false);
+        const cambios = diff({ roleIds: ['a'], passwordHash: 'x' }, { roleIds: ['a', 'b'], passwordHash: 'y' }, CAMPOS_DEL_HISTORIAL.operator);
+        expect(cambios.map((c) => [c.ruta, c.antes, c.despues])).toEqual([['roleIds.length', 1, 2]]);
+        expect(altaDe('recipe')).toBe('Alta de la receta');
+        expect(altaDe('user')).toBe('Alta del usuario');
+    });
+});
