@@ -62,3 +62,67 @@ describe('carril · historial', () => {
         expect(esRama({ ocurrioEn: '2026-12-13T09:10:00Z', recibidoEn: '2026-12-13T09:10:30Z' })).toBe(false);
     });
 });
+
+describe('historial de todas las entidades (tanda 3)', () => {
+    it('cada entidad dice sus propios campos', async () => {
+        const { CAMPOS_DEL_HISTORIAL, diferenciasDeCampos: diff } = await import('../../src/shared/historial.js');
+        const antes = { name: 'Juan', creditConfig: { creditEnabled: false, creditLimit: null, creditDays: 0 } };
+        const despues = { name: 'Juan', creditConfig: { creditEnabled: true, creditLimit: 5000, creditDays: 15 } };
+        const cambios = diff(antes, despues, CAMPOS_DEL_HISTORIAL.customer);
+        expect(cambios.map((c) => c.ruta)).toEqual(['creditConfig.creditEnabled', 'creditConfig.creditLimit', 'creditConfig.creditDays']);
+        expect(new Set(cambios.map((c) => c.grupo))).toEqual(new Set(['credito']));
+    });
+
+    it('el alta se nombra con su entidad', async () => {
+        const { altaDe, esEntidadConHistorial } = await import('../../src/shared/historial.js');
+        expect(altaDe('product')).toBe('Alta del producto');
+        expect(altaDe('warehouse')).toBe('Alta de la bodega');
+        expect(altaDe('otra')).toBe('Alta');
+        expect(esEntidadConHistorial('customer')).toBe(true);
+        expect(esEntidadConHistorial('toString')).toBe(false);
+    });
+
+    it('el producto sigue comparando con sus campos sin decirlos', () => {
+        expect(diferenciasDeCampos({ price: { salePrice: 10 } }, { price: { salePrice: 12 } }).map((c) => c.ruta)).toEqual(['price.salePrice']);
+    });
+});
+
+describe('historial de la tanda 3b', () => {
+    it('el operador nunca guarda la contraseña y las listas van por cuántas son', async () => {
+        const { CAMPOS_DEL_HISTORIAL, diferenciasDeCampos: diff, altaDe } = await import('../../src/shared/historial.js');
+        expect(CAMPOS_DEL_HISTORIAL.operator.some((c) => /password/i.test(c.ruta))).toBe(false);
+        const cambios = diff({ roleIds: ['a'], passwordHash: 'x' }, { roleIds: ['a', 'b'], passwordHash: 'y' }, CAMPOS_DEL_HISTORIAL.operator);
+        expect(cambios.map((c) => [c.ruta, c.antes, c.despues])).toEqual([['roleIds.length', 1, 2]]);
+        expect(altaDe('recipe')).toBe('Alta de la receta');
+        expect(altaDe('user')).toBe('Alta del usuario');
+    });
+});
+
+describe('receta', () => {
+    it('un cambio de cantidad en los ingredientes se ve en el historial', async () => {
+        const { CAMPOS_DEL_HISTORIAL, diferenciasDeCampos: diff, resumenDeIngredientes } = await import('../../src/shared/historial.js');
+        const a = { ingredientes: resumenDeIngredientes([{ componentName: 'Azúcar', quantity: 2 }]) };
+        const b = { ingredientes: resumenDeIngredientes([{ componentName: 'Azúcar', quantity: 2.5 }]) };
+        expect(diff(a, b, CAMPOS_DEL_HISTORIAL.recipe).map((c) => c.despues)).toEqual(['Azúcar × 2.5']);
+    });
+});
+
+describe('cadaCuantosDias', () => {
+    it('cuenta días distintos, no tickets', async () => {
+        const { cadaCuantosDias } = await import('../../src/shared/cifrasDelCarril');
+        expect(cadaCuantosDias(['2026-12-01', '2026-12-01T18:00:00Z', '2026-12-07', '2026-12-13'])).toBe(6);
+    });
+    it('con un solo día no hay ritmo', async () => {
+        const { cadaCuantosDias } = await import('../../src/shared/cifrasDelCarril');
+        expect(cadaCuantosDias(['2026-12-01', '2026-12-01'])).toBeNull();
+        expect(cadaCuantosDias([])).toBeNull();
+    });
+});
+
+describe('cifras genéricas', () => {
+    it('las siete entidades de la tanda 6 tienen historial', async () => {
+        const { ENTIDADES_CON_CIFRAS_GENERICAS } = await import('../../src/shared/cifrasDelCarril');
+        const { esEntidadConHistorial } = await import('../../src/shared/historial');
+        expect(ENTIDADES_CON_CIFRAS_GENERICAS.every(esEntidadConHistorial)).toBe(true);
+    });
+});
