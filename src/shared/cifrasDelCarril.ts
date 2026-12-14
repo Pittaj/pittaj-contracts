@@ -86,3 +86,52 @@ export function cadaCuantosDias(dias: ReadonlyArray<string>): number | null {
     const ms = Date.parse(`${distintos[distintos.length - 1]}T00:00:00Z`) - Date.parse(`${distintos[0]}T00:00:00Z`);
     return Math.max(1, Math.round(ms / 86_400_000 / (distintos.length - 1)));
 }
+
+// ── Cifras genéricas (tanda 6) ──────────────────────────────────────────────────────────────────
+//
+// Bodega, categoría, sucursal, operador, lista de precios, promoción y receta. Cada una tiene sus
+// cifras, pero todas se pintan igual: etiqueta, valor, una nota y, si cabe, la comparación con el
+// periodo anterior o una lista corta. Por eso la nube manda la cifra **ya nombrada** y las dos
+// plataformas la pintan con la misma tarjeta: el texto vive en un solo lugar y no puede diferir.
+
+/** Las entidades cuyo carril usa las cifras genéricas. */
+export type EntidadConCifrasGenericas =
+    | 'warehouse' | 'category' | 'location' | 'operator' | 'price_list' | 'promotion' | 'recipe';
+
+export const ENTIDADES_CON_CIFRAS_GENERICAS: ReadonlyArray<EntidadConCifrasGenericas> = [
+    'warehouse', 'category', 'location', 'operator', 'price_list', 'promotion', 'recipe',
+];
+
+/** Cómo se enseña un valor. `fecha` es ISO 8601 y se pinta como «hoy 4:30 p. m.». */
+export type FormatoDeCifra = 'dinero' | 'numero' | 'porcentaje' | 'fecha' | 'texto';
+
+/** Un renglón de la lista de una cifra («Queso · 3» → $350.00). */
+export interface RenglonDeCifra {
+    readonly texto: string;
+    readonly valor: number | string | null;
+    readonly formato: FormatoDeCifra;
+}
+
+export interface CifraDelCarril {
+    /** Estable, para pruebas y para quien quiera ubicar una cifra concreta. */
+    readonly clave: string;
+    readonly etiqueta: string;
+    /** `null` = sin dato: se pinta «—», nunca un 0 que parezca dato. */
+    readonly valor: number | string | null;
+    readonly formato: FormatoDeCifra;
+    readonly nota?: string | null;
+    /** Para «▲ 12 % contra los 30 días anteriores» (`compararPeriodos`). */
+    readonly comparacion?: { readonly actual: number; readonly anterior: number } | null;
+    /** En rojo: algo que pide atención (bajo la mínima, precio bajo el costo…). */
+    readonly malo?: boolean;
+    readonly lista?: ReadonlyArray<RenglonDeCifra>;
+}
+
+/** GET /api/<ruta de la entidad>/:id/cifras */
+export interface CifrasDelCarrilResponse {
+    readonly entidad: EntidadConCifrasGenericas;
+    readonly entidadId: string;
+    readonly desde: string;
+    readonly hasta: string;
+    readonly cifras: ReadonlyArray<CifraDelCarril>;
+}

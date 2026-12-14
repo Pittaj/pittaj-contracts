@@ -118,3 +118,11 @@ describe('cadaCuantosDias', () => {
         expect(cadaCuantosDias([])).toBeNull();
     });
 });
+
+describe('cifras genéricas', () => {
+    it('las siete entidades de la tanda 6 tienen historial', async () => {
+        const { ENTIDADES_CON_CIFRAS_GENERICAS } = await import('../../src/shared/cifrasDelCarril');
+        const { esEntidadConHistorial } = await import('../../src/shared/historial');
+        expect(ENTIDADES_CON_CIFRAS_GENERICAS.every(esEntidadConHistorial)).toBe(true);
+    });
+});
