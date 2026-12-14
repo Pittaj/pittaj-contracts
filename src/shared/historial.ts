@@ -1,0 +1,288 @@
+/**
+ * El historial de cambios por versión de una entidad (plan-ficha-con-carril, docs): qué campos de
+ * cada entidad entran, cómo se comparan dos versiones y la forma de la respuesta.
+ *
+ * Es de todas las entidades del catálogo (2026-12-14, tanda 3). Antes vivía en `product/carril.ts`,
+ * que lo sigue re-exportando. La nube lo escribe al dar de alta, editar o fusionar; la web y el
+ * escritorio lo pintan con el mismo texto.
+ */
+
+/** Un documento al que una cifra o un cambio enlaza. */
+export interface DocumentoEnlazado {
+    /** `purchase` (compra), `reception` (recepción), `ticket` (venta), `merge` (fusión)… */
+    readonly tipo: string;
+    readonly id: string;
+    /** El folio que se enseña («REC-0041»), si lo tiene. */
+    readonly folio: string | null;
+}
+
+/** Las entidades que guardan historial. El valor es el `entity_type` de `entity_changes`. */
+export type EntidadConHistorial = 'product' | 'customer' | 'supplier' | 'warehouse' | 'category';
+
+/** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
+export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
+
+/** Cómo se enseña un valor del historial. */
+export type FormatoDeCampo = 'texto' | 'dinero' | 'numero' | 'porcentaje' | 'si-no' | 'referencia' | 'opcion';
+
+export interface CampoDelHistorial {
+    /** Ruta en la respuesta de la entidad, con puntos (`price.salePrice`). */
+    readonly ruta: string;
+    readonly etiqueta: string;
+    readonly grupo: GrupoDeCampo;
+    readonly formato: FormatoDeCampo;
+}
+
+const d = (ruta: string, etiqueta: string, formato: FormatoDeCampo = 'texto'): CampoDelHistorial => ({ ruta, etiqueta, grupo: 'datos', formato });
+const f = (ruta: string, etiqueta: string, formato: FormatoDeCampo = 'texto'): CampoDelHistorial => ({ ruta, etiqueta, grupo: 'fiscal', formato });
+const c = (ruta: string, etiqueta: string, formato: FormatoDeCampo): CampoDelHistorial => ({ ruta, etiqueta, grupo: 'credito', formato });
+
+/**
+ * Los campos de cada entidad que entran al historial. Lo que no está aquí no se registra: lo que
+ * cambia solo con el uso (existencias, saldos) ahogaría lo importante, y los metadatos
+ * (`updatedAt`, `version`) no son un cambio de nadie. Las rutas son las de la respuesta de cada
+ * entidad (`ProductResponse`, `CustomerResponse`…).
+ */
+export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, ReadonlyArray<CampoDelHistorial>>> = {
+    product: [
+    { ruta: 'name', etiqueta: 'Nombre', grupo: 'datos', formato: 'texto' },
+    { ruta: 'sku', etiqueta: 'SKU', grupo: 'datos', formato: 'texto' },
+    { ruta: 'barcode', etiqueta: 'Código de barras', grupo: 'datos', formato: 'texto' },
+    { ruta: 'status', etiqueta: 'Estado', grupo: 'datos', formato: 'opcion' },
+    { ruta: 'type', etiqueta: 'Tipo', grupo: 'datos', formato: 'opcion' },
+    { ruta: 'categoryId', etiqueta: 'Categoría', grupo: 'datos', formato: 'referencia' },
+    { ruta: 'businessLineId', etiqueta: 'Línea de negocio', grupo: 'datos', formato: 'referencia' },
+    { ruta: 'shortDescription', etiqueta: 'Descripción corta', grupo: 'datos', formato: 'texto' },
+    { ruta: 'description', etiqueta: 'Descripción', grupo: 'datos', formato: 'texto' },
+    { ruta: 'canBeSold', etiqueta: 'Se puede vender', grupo: 'datos', formato: 'si-no' },
+    { ruta: 'canBePurchased', etiqueta: 'Se puede comprar', grupo: 'datos', formato: 'si-no' },
+    { ruta: 'weight', etiqueta: 'Peso', grupo: 'datos', formato: 'numero' },
+    { ruta: 'taxInfo.taxId', etiqueta: 'Impuesto', grupo: 'datos', formato: 'referencia' },
+    { ruta: 'taxInfo.iepsTaxId', etiqueta: 'IEPS', grupo: 'datos', formato: 'referencia' },
+    { ruta: 'price.salePrice', etiqueta: 'Precio de venta', grupo: 'precio', formato: 'dinero' },
+    { ruta: 'price.costPrice', etiqueta: 'Costo', grupo: 'precio', formato: 'dinero' },
+    { ruta: 'price.wholesalePrice', etiqueta: 'Mayoreo', grupo: 'precio', formato: 'dinero' },
+    { ruta: 'price.minSalePrice', etiqueta: 'Precio mínimo', grupo: 'precio', formato: 'dinero' },
+    { ruta: 'price.currency', etiqueta: 'Moneda', grupo: 'precio', formato: 'texto' },
+    { ruta: 'markupPercent', etiqueta: 'Recargo sobre el costo', grupo: 'precio', formato: 'porcentaje' },
+    { ruta: 'inventoryConfig.trackInventory', etiqueta: 'Controla stock', grupo: 'inventario', formato: 'si-no' },
+    { ruta: 'inventoryConfig.unitOfMeasure', etiqueta: 'Unidad de medida', grupo: 'inventario', formato: 'opcion' },
+    { ruta: 'inventoryConfig.minStock', etiqueta: 'Existencia mínima', grupo: 'inventario', formato: 'numero' },
+    { ruta: 'inventoryConfig.maxStock', etiqueta: 'Existencia máxima', grupo: 'inventario', formato: 'numero' },
+    { ruta: 'inventoryConfig.reorderPoint', etiqueta: 'Punto de reorden', grupo: 'inventario', formato: 'numero' },
+    { ruta: 'inventoryConfig.valuationMethod', etiqueta: 'Método de valuación', grupo: 'inventario', formato: 'opcion' },
+    { ruta: 'inventoryConfig.tracking', etiqueta: 'Rastreo', grupo: 'inventario', formato: 'opcion' },
+],
+    customer: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('type', 'Tipo', 'opcion'),
+        d('status', 'Estado', 'opcion'),
+        d('email', 'Correo'),
+        d('phone', 'Teléfono'),
+        d('address.street', 'Calle'),
+        d('address.city', 'Ciudad'),
+        d('address.state', 'Estado (domicilio)'),
+        d('address.postalCode', 'Código postal'),
+        d('notes', 'Notas'),
+        f('taxId', 'RFC'),
+        f('fiscalProfile.fiscalRegime', 'Régimen fiscal'),
+        f('fiscalProfile.cfdiUse', 'Uso del CFDI'),
+        f('fiscalProfile.taxZipCode', 'CP fiscal'),
+        f('fiscalProfile.desgloseIeps', 'Desglosa IEPS', 'si-no'),
+        c('creditConfig.creditEnabled', 'Crédito', 'si-no'),
+        c('creditConfig.creditLimit', 'Límite de crédito', 'dinero'),
+        c('creditConfig.creditDays', 'Días de crédito', 'numero'),
+    ],
+    supplier: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('status', 'Estado', 'opcion'),
+        d('email', 'Correo'),
+        d('phone', 'Teléfono'),
+        d('address.street', 'Calle'),
+        d('address.city', 'Ciudad'),
+        d('address.state', 'Estado (domicilio)'),
+        d('address.postalCode', 'Código postal'),
+        d('currency', 'Moneda'),
+        d('defaultLocationId', 'Sucursal de sus gastos', 'referencia'),
+        d('defaultExpenseConceptId', 'Concepto de gasto', 'referencia'),
+        d('defaultBusinessLineId', 'Línea de negocio', 'referencia'),
+        f('taxId', 'RFC'),
+        f('regimenFiscal', 'Régimen fiscal'),
+        f('country', 'País'),
+        f('foreignTaxId', 'Id. fiscal extranjero'),
+        c('creditDays', 'Días de crédito', 'numero'),
+    ],
+    warehouse: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('status', 'Estado', 'opcion'),
+        d('locationId', 'Sucursal', 'referencia'),
+        d('isDefault', 'Predeterminada', 'si-no'),
+        d('type', 'Tipo', 'opcion'),
+        d('allowsSale', 'Se vende de ella', 'si-no'),
+        d('countsInAvailable', 'Cuenta en lo disponible', 'si-no'),
+        d('address', 'Dirección'),
+        d('responsibleUserId', 'Responsable', 'referencia'),
+        d('usesBins', 'Usa ubicaciones', 'si-no'),
+    ],
+    category: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('status', 'Estado', 'opcion'),
+        d('parentId', 'Categoría padre', 'referencia'),
+        d('businessLineId', 'Línea de negocio', 'referencia'),
+        d('displayOrder', 'Orden', 'numero'),
+        d('color', 'Color'),
+        d('description', 'Descripción'),
+    ],
+};
+
+/** Los filtros que enseña el historial de cada entidad, además de «Todo». */
+export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, ReadonlyArray<{ readonly grupo: GrupoDeCampo; readonly etiqueta: string }>>> = {
+    product: [{ grupo: 'precio', etiqueta: 'Precios' }, { grupo: 'inventario', etiqueta: 'Inventario' }, { grupo: 'datos', etiqueta: 'Datos' }],
+    customer: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Fiscal' }, { grupo: 'credito', etiqueta: 'Crédito' }],
+    supplier: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Fiscal' }, { grupo: 'credito', etiqueta: 'Crédito' }],
+    warehouse: [],
+    category: [],
+};
+
+/** «el producto», «el cliente»…: para «Alta del cliente». */
+export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = {
+    product: 'producto',
+    customer: 'cliente',
+    supplier: 'proveedor',
+    warehouse: 'bodega',
+    category: 'categoría',
+};
+
+/** «Alta del producto», «Alta de la bodega». */
+export function altaDe(entidad: string): string {
+    const nombre = NOMBRE_DE_ENTIDAD[entidad as EntidadConHistorial];
+    if (!nombre) return 'Alta';
+    const femenina = entidad === 'warehouse' || entidad === 'category';
+    return `Alta ${femenina ? 'de la' : 'del'} ${nombre}`;
+}
+
+export function esEntidadConHistorial(valor: string): valor is EntidadConHistorial {
+    return Object.prototype.hasOwnProperty.call(CAMPOS_DEL_HISTORIAL, valor);
+}
+
+/** Un valor del historial: siempre primitivo, para que se guarde y se compare igual en todas partes. */
+export type ValorDelHistorial = string | number | boolean | null;
+
+/** Un campo que cambió en una versión. */
+export interface CampoCambiado {
+    readonly ruta: string;
+    readonly etiqueta: string;
+    readonly grupo: GrupoDeCampo;
+    readonly formato: FormatoDeCampo;
+    readonly antes: ValorDelHistorial;
+    readonly despues: ValorDelHistorial;
+    /**
+     * Para `referencia`: el nombre de lo referido (la categoría «Abarrotes», no su id). Lo pone la
+     * nube al leer; si lo referido ya no existe, queda `null` y se enseña el id.
+     */
+    readonly antesTexto?: string | null;
+    readonly despuesTexto?: string | null;
+}
+
+function leerRuta(objeto: unknown, ruta: string): unknown {
+    let actual: unknown = objeto;
+    for (const parte of ruta.split('.')) {
+        if (actual === null || actual === undefined || typeof actual !== 'object') return undefined;
+        actual = (actual as Record<string, unknown>)[parte];
+    }
+    return actual;
+}
+
+/** Lleva un valor a la forma en que se guarda: vacío y ausente son lo mismo (`null`). */
+export function normalizarValor(valor: unknown, formato: FormatoDeCampo): ValorDelHistorial {
+    if (valor === undefined || valor === null) return null;
+    if (formato === 'si-no') return Boolean(valor);
+    if (formato === 'dinero' || formato === 'numero' || formato === 'porcentaje') {
+        const n = typeof valor === 'number' ? valor : Number(valor);
+        return Number.isFinite(n) ? Math.round(n * 1e6) / 1e6 : null;
+    }
+    const texto = typeof valor === 'string' ? valor.trim() : String(valor);
+    return texto === '' ? null : texto;
+}
+
+/**
+ * Los campos que cambiaron entre dos versiones de una entidad, en el orden de `campos`. Si no
+ * cambió nada que importe, la lista sale vacía y no se registra versión en el historial.
+ */
+export function diferenciasDeCampos(
+    antes: unknown,
+    despues: unknown,
+    campos: ReadonlyArray<CampoDelHistorial>,
+): CampoCambiado[] {
+    const cambios: CampoCambiado[] = [];
+    for (const c of campos) {
+        const a = normalizarValor(leerRuta(antes, c.ruta), c.formato);
+        const d = normalizarValor(leerRuta(despues, c.ruta), c.formato);
+        if (a === d) continue;
+        cambios.push({ ruta: c.ruta, etiqueta: c.etiqueta, grupo: c.grupo, formato: c.formato, antes: a, despues: d });
+    }
+    return cambios;
+}
+
+/** Los grupos que toca una versión (para filtrar el historial). */
+export function gruposDelCambio(campos: ReadonlyArray<Pick<CampoCambiado, 'grupo'>>): GrupoDeCampo[] {
+    return [...new Set(campos.map((c) => c.grupo))];
+}
+
+/** Qué pasó en una versión. */
+export type MotivoDelCambio = 'alta' | 'edicion' | 'fusion' | 'compra' | 'sistema';
+
+/** De dónde vino un cambio. */
+export interface OrigenDelCambio {
+    /** `web` (la nube), `escritorio` (una caja, por el sync) o `sistema` (lo hizo Pittaj solo). */
+    readonly tipo: 'web' | 'escritorio' | 'sistema';
+    /** El id del equipo, si vino de una caja. */
+    readonly dispositivo: string | null;
+    /** El nombre del equipo para enseñarlo («Caja 2»), si se conoce. */
+    readonly dispositivoNombre?: string | null;
+}
+
+/** Una versión del historial (un «commit»). */
+export interface CambioDeEntidad {
+    readonly id: string;
+    /** Qué entidad cambió (`product`, `customer`…; ver `EntidadConHistorial`). */
+    readonly entidad: string;
+    readonly entidadId: string;
+    /** La versión de la entidad que dejó este cambio, si se sabe. */
+    readonly version: number | null;
+    readonly motivo: MotivoDelCambio;
+    readonly campos: ReadonlyArray<CampoCambiado>;
+    readonly quien: { readonly id: string | null; readonly nombre: string | null };
+    readonly origen: OrigenDelCambio;
+    readonly documento: DocumentoEnlazado | null;
+    /** Cuándo pasó (en la caja, si vino de una). */
+    readonly ocurrioEn: string;
+    /** Cuándo lo supo la nube. Distinto de `ocurrioEn` = se hizo sin internet (la «rama»). */
+    readonly recibidoEn: string;
+}
+
+/** GET /api/historial/:entidad/:id (y, del producto, GET /api/products/:id/historial). */
+export interface HistorialDeEntidadResponse {
+    readonly cambios: ReadonlyArray<CambioDeEntidad>;
+    /**
+     * Desde cuándo se guardan cambios en este negocio. Lo anterior no existe y la pantalla lo dice
+     * en una línea, en vez de fingir que el producto nunca cambió.
+     */
+    readonly registroDesde: string | null;
+    /** Hay más versiones que las que vinieron (se piden con `antesDe`). */
+    readonly hayMas: boolean;
+}
+
+/** Cuánto tiempo puede separar `ocurrioEn` de `recibidoEn` sin que se dibuje como rama. */
+export const MARGEN_DE_RAMA_MS = 2 * 60 * 1000;
+
+/** Si una versión se hizo sin internet: la nube la conoció bastante después de que pasó. */
+export function esRama(cambio: Pick<CambioDeEntidad, 'ocurrioEn' | 'recibidoEn'>): boolean {
+    const o = Date.parse(cambio.ocurrioEn);
+    const r = Date.parse(cambio.recibidoEn);
+    return Number.isFinite(o) && Number.isFinite(r) && r - o > MARGEN_DE_RAMA_MS;
+}

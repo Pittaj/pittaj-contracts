@@ -62,3 +62,27 @@ describe('carril · historial', () => {
         expect(esRama({ ocurrioEn: '2026-12-13T09:10:00Z', recibidoEn: '2026-12-13T09:10:30Z' })).toBe(false);
     });
 });
+
+describe('historial de todas las entidades (tanda 3)', () => {
+    it('cada entidad dice sus propios campos', async () => {
+        const { CAMPOS_DEL_HISTORIAL, diferenciasDeCampos: diff } = await import('../../src/shared/historial.js');
+        const antes = { name: 'Juan', creditConfig: { creditEnabled: false, creditLimit: null, creditDays: 0 } };
+        const despues = { name: 'Juan', creditConfig: { creditEnabled: true, creditLimit: 5000, creditDays: 15 } };
+        const cambios = diff(antes, despues, CAMPOS_DEL_HISTORIAL.customer);
+        expect(cambios.map((c) => c.ruta)).toEqual(['creditConfig.creditEnabled', 'creditConfig.creditLimit', 'creditConfig.creditDays']);
+        expect(new Set(cambios.map((c) => c.grupo))).toEqual(new Set(['credito']));
+    });
+
+    it('el alta se nombra con su entidad', async () => {
+        const { altaDe, esEntidadConHistorial } = await import('../../src/shared/historial.js');
+        expect(altaDe('product')).toBe('Alta del producto');
+        expect(altaDe('warehouse')).toBe('Alta de la bodega');
+        expect(altaDe('otra')).toBe('Alta');
+        expect(esEntidadConHistorial('customer')).toBe(true);
+        expect(esEntidadConHistorial('toString')).toBe(false);
+    });
+
+    it('el producto sigue comparando con sus campos sin decirlos', () => {
+        expect(diferenciasDeCampos({ price: { salePrice: 10 } }, { price: { salePrice: 12 } }).map((c) => c.ruta)).toEqual(['price.salePrice']);
+    });
+});
