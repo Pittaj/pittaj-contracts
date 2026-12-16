@@ -2,6 +2,9 @@
  * Cómo se agrupan y se leen los permisos en la ficha del rol (tanda B de
  * `producto/tipos-de-pantalla.md`): por **app de la suite**, no por el módulo técnico del código, y
  * cuáles conviene vigilar. Lo usan la ficha de la web y las cifras del carril en la nube.
+ *
+ * Gemela en el escritorio: `Pittaj.Application/Identity/AgrupacionDePermisos.cs` (pittaj-native).
+ * Si agregas un `module` o cambias una regla aquí, cámbiala allá también.
  */
 
 /** La app de la suite a la que pertenece cada `module` del catálogo de permisos. */
