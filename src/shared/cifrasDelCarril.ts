@@ -100,12 +100,14 @@ export type EntidadConCifrasGenericas =
     // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`). La unidad de medida no: los
     // productos la guardan como código, no como referencia, y no hay cifra fiable que dar.
     | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series'
-    | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense';
+    | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense'
+    | 'label_template' | 'count_plan' | 'ledger_account' | 'fixed_asset';
 
 export const ENTIDADES_CON_CIFRAS_GENERICAS: ReadonlyArray<EntidadConCifrasGenericas> = [
     'warehouse', 'category', 'location', 'operator', 'price_list', 'promotion', 'recipe',
     'tax', 'department', 'expense_concept', 'business_line', 'payment_method', 'document_series',
     'bank_account', 'reconciliation_rule', 'role', 'recurring_expense',
+    'label_template', 'count_plan', 'ledger_account', 'fixed_asset',
 ];
 
 /** Cómo se enseña un valor. `fecha` es ISO 8601 y se pinta como «hoy 4:30 p. m.». */

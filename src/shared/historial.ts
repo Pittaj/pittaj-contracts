@@ -24,7 +24,9 @@ export type EntidadConHistorial =
     // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`, 2026-12-16).
     | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series' | 'measure_unit'
     // Tanda B: los catálogos chicos con ficha nueva (2026-12-16).
-    | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense';
+    | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense'
+    // Tanda C: los catálogos que tenían diálogo propio (2026-12-16).
+    | 'label_template' | 'count_plan' | 'ledger_account' | 'fixed_asset';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -345,6 +347,63 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('departmentId', 'Departamento', 'referencia'),
         d('bankAccountId', 'Cuenta de pago', 'referencia'),
     ],
+    // ── Tanda C (2026-12-16) ──
+    // Las listas (qué lleva la etiqueta, qué días se cuenta) se guardan ya en palabras: la nube arma
+    // esa vista con `vistaDePlantillaParaHistorial` y `vistaDePlanParaHistorial` (inventory).
+    label_template: [
+        d('name', 'Nombre'),
+        d('widthMm', 'Ancho (mm)', 'numero'),
+        d('heightMm', 'Alto (mm)', 'numero'),
+        d('columns', 'Columnas', 'numero'),
+        d('rows', 'Filas', 'numero'),
+        d('queLleva', 'Qué lleva'),
+        d('simbologia', 'Código'),
+        d('salida', 'Salida'),
+        d('priceListId', 'Lista de precios', 'referencia'),
+        d('pageSize', 'Hoja', 'opcion'),
+        d('marginTopMm', 'Margen de arriba (mm)', 'numero'),
+        d('marginLeftMm', 'Margen izquierdo (mm)', 'numero'),
+        d('gapXMm', 'Separación horizontal (mm)', 'numero'),
+        d('gapYMm', 'Separación vertical (mm)', 'numero'),
+    ],
+    count_plan: [
+        d('name', 'Nombre'),
+        d('warehouseId', 'Bodega', 'referencia'),
+        d('estrategia', 'Estrategia'),
+        d('status', 'Estado', 'opcion'),
+        d('frequencyDays.A', 'Clase A cada (días)', 'numero'),
+        d('frequencyDays.B', 'Clase B cada (días)', 'numero'),
+        d('frequencyDays.C', 'Clase C cada (días)', 'numero'),
+        d('categorias', 'Categorías'),
+        d('itemsPerRun', 'Productos por tanda', 'numero'),
+        d('dias', 'Días'),
+        d('includeLastDiscrepancies', 'Agrega lo que tuvo diferencia', 'si-no'),
+        d('includeNegatives', 'Agrega lo negativo', 'si-no'),
+        d('blind', 'Conteo ciego', 'si-no'),
+        d('autoRun', 'Tanda automática', 'si-no'),
+        d('assigneeName', 'Cuenta'),
+    ],
+    ledger_account: [
+        d('code', 'Código'),
+        d('name', 'Nombre'),
+        d('nature', 'Naturaleza', 'opcion'),
+        f('satGroupingCode', 'Código agrupador del SAT'),
+        d('status', 'Estado', 'opcion'),
+    ],
+    fixed_asset: [
+        d('name', 'Nombre'),
+        d('description', 'Descripción'),
+        d('assetTypeLabel', 'Tipo'),
+        f('moi', 'Monto original (MOI)', 'dinero'),
+        f('annualRate', 'Tasa anual', 'porcentaje'),
+        d('acquisitionDate', 'Fecha de adquisición'),
+        d('inServiceDate', 'En uso desde'),
+        d('locationId', 'Sucursal', 'referencia'),
+        d('status', 'Estado', 'opcion'),
+        f('accounts.asset', 'Cuenta del activo'),
+        f('accounts.accumulated', 'Cuenta de depreciación acumulada'),
+        f('accounts.expense', 'Cuenta de gasto'),
+    ],
 };
 
 /** Los filtros que enseña el historial de cada entidad, además de «Todo». */
@@ -372,6 +431,10 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     reconciliation_rule: [],
     role: [],
     recurring_expense: [],
+    label_template: [],
+    count_plan: [],
+    ledger_account: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'SAT' }],
+    fixed_asset: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Contable' }],
 };
 
 /** «el producto», «el cliente»…: para «Alta del cliente». */
@@ -399,9 +462,13 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     reconciliation_rule: 'regla',
     role: 'rol',
     recurring_expense: 'gasto recurrente',
+    label_template: 'plantilla',
+    count_plan: 'plan de conteo',
+    ledger_account: 'cuenta contable',
+    fixed_asset: 'activo fijo',
 };
 
-const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule']);
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule', 'label_template', 'ledger_account']);
 
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {
