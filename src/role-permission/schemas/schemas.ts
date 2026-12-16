@@ -30,3 +30,14 @@ export const revokePermissionParamSchema = z.object({
   roleId: z.string().uuid('ID de rol inválido'),
   permissionId: z.string().uuid('ID de permiso inválido'),
 });
+
+/**
+ * PUT /api/roles/:roleId/permissions — la lista de permisos del rol en un solo paso (tanda B de
+ * `producto/tipos-de-pantalla.md`): lo que se agrega y lo que se quita. Un solo «Guardar» es una
+ * sola versión en el historial del rol, no una por permiso.
+ */
+export const guardarPermisosDelRolSchema = z.object({
+    added: z.array(z.string().uuid()).max(500).default([]),
+    removed: z.array(z.string().uuid()).max(500).default([]),
+});
+export type GuardarPermisosDelRolInput = z.infer<typeof guardarPermisosDelRolSchema>;

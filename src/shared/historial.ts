@@ -22,7 +22,9 @@ export type EntidadConHistorial =
     | 'company' | 'location' | 'user' | 'operator' | 'recipe'
     | 'price_list' | 'promotion'
     // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`, 2026-12-16).
-    | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series' | 'measure_unit';
+    | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series' | 'measure_unit'
+    // Tanda B: los catálogos chicos con ficha nueva (2026-12-16).
+    | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -289,6 +291,60 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('abbreviation', 'Abreviatura'),
         d('status', 'Estado', 'opcion'),
     ],
+    // ── Tanda B (2026-12-16) ──
+    bank_account: [
+        d('name', 'Nombre'),
+        d('kind', 'Tipo', 'opcion'),
+        d('status', 'Estado', 'opcion'),
+        d('bankName', 'Banco'),
+        d('accountNumber', 'Número de cuenta'),
+        d('clabe', 'CLABE'),
+        d('currency', 'Moneda'),
+        d('openingBalance', 'Saldo inicial', 'dinero'),
+        d('openingDate', 'Fecha del saldo inicial'),
+        d('locationId', 'Sucursal', 'referencia'),
+        d('businessLineId', 'Línea de negocio', 'referencia'),
+        d('responsibleUserId', 'Responsable', 'referencia'),
+        d('fixedFund', 'Fondo fijo', 'dinero'),
+        d('maxExpense', 'Gasto máximo', 'dinero'),
+        f('ledgerAccountCode', 'Cuenta contable'),
+    ],
+    reconciliation_rule: [
+        d('name', 'Nombre'),
+        d('status', 'Estado', 'opcion'),
+        d('priority', 'Prioridad', 'numero'),
+        d('accountId', 'Cuenta', 'referencia'),
+        d('match.descriptionContains', 'Si la descripción dice'),
+        d('match.sign', 'Si es', 'opcion'),
+        d('match.amountMin', 'Desde', 'dinero'),
+        d('match.amountMax', 'Hasta', 'dinero'),
+        d('action.type', 'Entonces', 'opcion'),
+        d('action.categoryId', 'Categoría', 'referencia'),
+        d('action.commissionRate', 'Comisión', 'porcentaje'),
+    ],
+    // Los permisos no van aquí: se guardan aparte, uno por campo («Permiso: Ver compras»),
+    // al guardar la lista completa (`guardarPermisosDelRolSchema`).
+    role: [
+        d('name', 'Nombre'),
+        d('description', 'Descripción'),
+        d('isActive', 'Activo', 'si-no'),
+    ],
+    recurring_expense: [
+        d('name', 'Nombre'),
+        d('supplierId', 'Proveedor', 'referencia'),
+        d('expenseConceptId', 'Concepto de gasto', 'referencia'),
+        d('amount', 'Importe', 'dinero'),
+        d('currency', 'Moneda'),
+        d('everyMonths', 'Cada cuántos meses', 'numero'),
+        d('dayOfMonth', 'Día del mes', 'numero'),
+        d('dueMode', 'Vencimiento', 'opcion'),
+        d('startsOn', 'Empieza'),
+        d('pausedAt', 'Pausado desde'),
+        d('locationId', 'Sucursal', 'referencia'),
+        d('businessLineId', 'Línea de negocio', 'referencia'),
+        d('departmentId', 'Departamento', 'referencia'),
+        d('bankAccountId', 'Cuenta de pago', 'referencia'),
+    ],
 };
 
 /** Los filtros que enseña el historial de cada entidad, además de «Todo». */
@@ -312,6 +368,10 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     payment_method: [],
     document_series: [],
     measure_unit: [],
+    bank_account: [],
+    reconciliation_rule: [],
+    role: [],
+    recurring_expense: [],
 };
 
 /** «el producto», «el cliente»…: para «Alta del cliente». */
@@ -335,9 +395,13 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     payment_method: 'método de pago',
     document_series: 'serie',
     measure_unit: 'unidad de medida',
+    bank_account: 'cuenta',
+    reconciliation_rule: 'regla',
+    role: 'rol',
+    recurring_expense: 'gasto recurrente',
 };
 
-const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit']);
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule']);
 
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {
