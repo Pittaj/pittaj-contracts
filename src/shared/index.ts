@@ -6,3 +6,4 @@ export * from './fechas.js';
 export * from './idDeterminista.js';
 export * from './historial.js';
 export * from './cifrasDelCarril.js';
+export * from './reportes.js';

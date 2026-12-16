@@ -141,3 +141,33 @@ describe('permisos del rol', () => {
         expect(esPermisoDeSoloVer('purchase.create')).toBe(false);
     });
 });
+
+describe('tanda C · historial en palabras', () => {
+    it('la plantilla dice qué lleva, su código y su salida', async () => {
+        const { vistaDePlantillaParaHistorial } = await import('../../src/inventory/schemas/vistasParaHistorial');
+        const v = vistaDePlantillaParaHistorial({ fields: ['NAME', 'PRICE', 'BARCODE'], symbology: 'EAN13', output: 'ZPL' });
+        expect(v.queLleva).toBe('Nombre · Precio · Código de barras');
+        expect(v.simbologia).toBe('EAN-13');
+        expect(v.salida).toBe('Térmica ZPL');
+    });
+    it('el plan dice sus días de lunes a domingo, su estrategia y sus categorías', async () => {
+        const { vistaDePlanParaHistorial } = await import('../../src/inventory/schemas/vistasParaHistorial');
+        const v = vistaDePlanParaHistorial({ strategy: 'ABC', weekdays: [5, 0, 1, 3], categoryIds: [] });
+        expect(v.dias).toBe('Lun · Mié · Vie · Dom');
+        expect(v.estrategia).toBe('Por clase ABC');
+        expect(v.categorias).toBe('Todas');
+        const n = new Map([['a', 'Granos'], ['b', 'Abarrotes']]);
+        expect(vistaDePlanParaHistorial({ strategy: 'RANDOM', weekdays: [1], categoryIds: ['a', 'b'] }, n).categorias).toBe('Abarrotes · Granos');
+        expect(vistaDePlanParaHistorial({ strategy: 'RANDOM', weekdays: [1], categoryIds: ['a'] }).categorias).toBe('1 categoría');
+    });
+    it('las cuatro entidades tienen historial y cifras', async () => {
+        const h = await import('../../src/shared/historial');
+        const c = await import('../../src/shared/cifrasDelCarril');
+        for (const e of ['label_template', 'count_plan', 'ledger_account', 'fixed_asset'] as const) {
+            expect(h.CAMPOS_DEL_HISTORIAL[e].length).toBeGreaterThan(0);
+            expect(c.ENTIDADES_CON_CIFRAS_GENERICAS).toContain(e);
+        }
+        expect(h.altaDe('ledger_account')).toBe('Alta de la cuenta contable');
+        expect(h.altaDe('fixed_asset')).toBe('Alta del activo fijo');
+    });
+});
