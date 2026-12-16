@@ -96,10 +96,14 @@ export function cadaCuantosDias(dias: ReadonlyArray<string>): number | null {
 
 /** Las entidades cuyo carril usa las cifras genéricas. */
 export type EntidadConCifrasGenericas =
-    | 'warehouse' | 'category' | 'location' | 'operator' | 'price_list' | 'promotion' | 'recipe';
+    | 'warehouse' | 'category' | 'location' | 'operator' | 'price_list' | 'promotion' | 'recipe'
+    // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`). La unidad de medida no: los
+    // productos la guardan como código, no como referencia, y no hay cifra fiable que dar.
+    | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series';
 
 export const ENTIDADES_CON_CIFRAS_GENERICAS: ReadonlyArray<EntidadConCifrasGenericas> = [
     'warehouse', 'category', 'location', 'operator', 'price_list', 'promotion', 'recipe',
+    'tax', 'department', 'expense_concept', 'business_line', 'payment_method', 'document_series',
 ];
 
 /** Cómo se enseña un valor. `fecha` es ISO 8601 y se pinta como «hoy 4:30 p. m.». */

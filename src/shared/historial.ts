@@ -20,7 +20,9 @@ export interface DocumentoEnlazado {
 export type EntidadConHistorial =
     | 'product' | 'customer' | 'supplier' | 'warehouse' | 'category'
     | 'company' | 'location' | 'user' | 'operator' | 'recipe'
-    | 'price_list' | 'promotion';
+    | 'price_list' | 'promotion'
+    // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`, 2026-12-16).
+    | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series' | 'measure_unit';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -228,6 +230,65 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('color', 'Color'),
         d('description', 'Descripción'),
     ],
+    // ── Catálogos chicos (tanda A, 2026-12-16) ──
+    tax: [
+        d('name', 'Nombre'),
+        d('status', 'Estado', 'opcion'),
+        f('kind', 'Tipo', 'opcion'),
+        f('rate', 'Tasa', 'porcentaje'),
+        f('isIncluded', 'Incluido en el precio', 'si-no'),
+        f('satCode', 'Impuesto del SAT'),
+        f('satFactor', 'Tipo de factor'),
+        f('clave', 'Clave'),
+        f('vigenteDesde', 'Vigente desde'),
+        d('isDefault', 'Predeterminado', 'si-no'),
+    ],
+    department: [
+        d('name', 'Nombre'),
+        d('description', 'Descripción'),
+        d('status', 'Estado', 'opcion'),
+    ],
+    expense_concept: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('status', 'Estado', 'opcion'),
+        d('group', 'Grupo', 'opcion'),
+        d('businessLineId', 'Línea de negocio', 'referencia'),
+        d('defaultDepartmentId', 'Departamento', 'referencia'),
+        d('offeredAtCash', 'Se ofrece en la caja', 'si-no'),
+        d('frequent', 'Frecuente', 'si-no'),
+        f('ledgerAccountCode', 'Cuenta contable'),
+        f('ledgerAccountCodeCompany', 'Cuenta contable (persona moral)'),
+        f('ledgerAccountCodeForeignIndividual', 'Cuenta contable (extranjero persona física)'),
+        f('ledgerAccountCodeForeignCompany', 'Cuenta contable (extranjero persona moral)'),
+    ],
+    business_line: [
+        d('name', 'Nombre'),
+        d('description', 'Descripción'),
+        d('status', 'Estado', 'opcion'),
+    ],
+    payment_method: [
+        d('name', 'Nombre'),
+        d('type', 'Tipo', 'opcion'),
+        d('status', 'Estado', 'opcion'),
+        d('displayOrder', 'Orden', 'numero'),
+        f('satFormaPago', 'Forma de pago del SAT'),
+        d('settlementAccountId', 'Cuenta donde se deposita', 'referencia'),
+    ],
+    // El folio actual no entra: cambia con cada documento y ahogaría lo que alguien cambió a mano.
+    document_series: [
+        d('docType', 'Documento', 'opcion'),
+        d('serie', 'Serie'),
+        d('scope', 'Alcance', 'opcion'),
+        d('scopeKey', 'Para'),
+        d('format', 'Formato del folio'),
+        d('isActive', 'Activa', 'si-no'),
+    ],
+    measure_unit: [
+        d('name', 'Nombre'),
+        d('abbreviation', 'Abreviatura'),
+        d('status', 'Estado', 'opcion'),
+    ],
 };
 
 /** Los filtros que enseña el historial de cada entidad, además de «Todo». */
@@ -244,6 +305,13 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     recipe: [],
     price_list: [],
     promotion: [],
+    tax: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Fiscal' }],
+    department: [],
+    expense_concept: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Contable' }],
+    business_line: [],
+    payment_method: [],
+    document_series: [],
+    measure_unit: [],
 };
 
 /** «el producto», «el cliente»…: para «Alta del cliente». */
@@ -260,9 +328,16 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     recipe: 'receta',
     price_list: 'lista de precios',
     promotion: 'promoción',
+    tax: 'impuesto',
+    department: 'departamento',
+    expense_concept: 'concepto de gasto',
+    business_line: 'línea de negocio',
+    payment_method: 'método de pago',
+    document_series: 'serie',
+    measure_unit: 'unidad de medida',
 };
 
-const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion']);
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit']);
 
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {
