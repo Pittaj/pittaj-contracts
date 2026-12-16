@@ -126,3 +126,18 @@ describe('cifras genéricas', () => {
         expect(ENTIDADES_CON_CIFRAS_GENERICAS.every(esEntidadConHistorial)).toBe(true);
     });
 });
+
+describe('permisos del rol', () => {
+    it('agrupa por app de la suite y marca los de cuidado', async () => {
+        const { appDelPermiso, esPermisoDeCuidado, esPermisoDeSoloVer } = await import('../../src/role-permission/agrupacion');
+        expect(appDelPermiso('purchase-order')).toBe('Compras');
+        expect(appDelPermiso('pos-ticket')).toBe('Caja');
+        expect(esPermisoDeCuidado('purchase.cancel')).toBe(true);
+        expect(esPermisoDeCuidado('checkout.manual-price.apply')).toBe(true);
+        expect(esPermisoDeCuidado('product.update_price')).toBe(true);
+        expect(esPermisoDeCuidado('sales.returns.view')).toBe(false);
+        expect(esPermisoDeCuidado('purchases.orders.view')).toBe(false);
+        expect(esPermisoDeSoloVer('purchases.orders.view')).toBe(true);
+        expect(esPermisoDeSoloVer('purchase.create')).toBe(false);
+    });
+});
