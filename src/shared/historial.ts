@@ -26,7 +26,9 @@ export type EntidadConHistorial =
     // Tanda B: los catálogos chicos con ficha nueva (2026-12-16).
     | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense'
     // Tanda C: los catálogos que tenían diálogo propio (2026-12-16).
-    | 'label_template' | 'count_plan' | 'ledger_account' | 'fixed_asset';
+    | 'label_template' | 'count_plan' | 'ledger_account' | 'fixed_asset'
+    // Tanda G1: la caja registradora se edita también en la web (2026-12-22).
+    | 'register';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -288,6 +290,14 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('format', 'Formato del folio'),
         d('isActive', 'Activa', 'si-no'),
     ],
+    // ── Tanda G1 (2026-12-22) ──
+    register: [
+        d('name', 'Nombre'),
+        d('code', 'Código'),
+        d('status', 'Estado', 'opcion'),
+        d('location', 'Ubicación'),
+        d('description', 'Descripción'),
+    ],
     measure_unit: [
         d('name', 'Nombre'),
         d('abbreviation', 'Abreviatura'),
@@ -438,6 +448,7 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     count_plan: [],
     ledger_account: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'SAT' }],
     fixed_asset: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'fiscal', etiqueta: 'Contable' }],
+    register: [],
 };
 
 /** «el producto», «el cliente»…: para «Alta del cliente». */
@@ -469,9 +480,10 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     count_plan: 'plan de conteo',
     ledger_account: 'cuenta contable',
     fixed_asset: 'activo fijo',
+    register: 'caja',
 };
 
-const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule', 'label_template', 'ledger_account']);
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule', 'label_template', 'ledger_account', 'register']);
 
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {
