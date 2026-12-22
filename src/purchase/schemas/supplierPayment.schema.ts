@@ -93,7 +93,20 @@ export const getCuentasPorPagarSchema = z.object({
     offset: z.coerce.number().int().min(0).default(0),
 });
 
+/**
+ * (2026-12-22) La antigüedad de saldos **al cierre de un día** (`YYYY-MM-DD`). Sin `al`, la de hoy.
+ * Las dos plataformas la calculan igual: compras, notas y pagos hasta ese día, y los días de atraso
+ * contados hasta él.
+ */
+export const getAntiguedadSchema = z.object({
+    al: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha va como AAAA-MM-DD')
+        .optional(),
+});
+
 export type RegistrarPagoRequest = z.infer<typeof registrarPagoSchema>;
 export type RevertirPagoRequest = z.infer<typeof revertirPagoSchema>;
 export type GetPagosQuery = z.infer<typeof getPagosSchema>;
 export type GetCuentasPorPagarQuery = z.infer<typeof getCuentasPorPagarSchema>;
+export type GetAntiguedadQuery = z.infer<typeof getAntiguedadSchema>;
