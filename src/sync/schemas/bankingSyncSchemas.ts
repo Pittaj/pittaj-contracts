@@ -17,6 +17,7 @@
 
 import { z } from 'zod';
 import { BANKING_CONSTANTS } from '../../banking/constants/bankingConstants.js';
+import { upsertReconciliationRuleSchema } from '../../banking/schemas/bankingSchemas.js';
 
 const { LIMITS } = BANKING_CONSTANTS;
 
@@ -179,6 +180,19 @@ export const scheduledPaymentSyncSchema = z.object({
 });
 
 export type ScheduledPaymentSync = z.infer<typeof scheduledPaymentSyncSchema>;
+
+/**
+ * Tanda G4 (2026-12-22): la regla automática de la conciliación (`reconciliation-rule`). Las mismas validaciones que
+ * la API (`upsertReconciliationRuleSchema`), con el id obligatorio, el estado y la versión. Desactivar es cambiar el
+ * estado; el borrado de la nube baja como delete.
+ */
+export const reconciliationRuleSyncSchema = upsertReconciliationRuleSchema.omit({ id: true }).extend({
+    id: z.string().uuid(),
+    status: z.enum(['ACTIVE', 'INACTIVE']),
+    version: z.number().int().min(1),
+});
+
+export type ReconciliationRuleSync = z.infer<typeof reconciliationRuleSyncSchema>;
 export type CashCountSync = z.infer<typeof cashCountSyncSchema>;
 export type BankAccountSync = z.infer<typeof bankAccountSyncSchema>;
 export type TransactionCategorySync = z.infer<typeof transactionCategorySyncSchema>;

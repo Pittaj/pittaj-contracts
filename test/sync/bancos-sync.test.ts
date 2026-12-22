@@ -3,6 +3,7 @@ import {
   bankAccountSyncSchema,
   bankStatementSyncSchema,
   scheduledPaymentSyncSchema,
+  reconciliationRuleSyncSchema,
   bankTransactionSyncSchema,
   bankTransferSyncSchema,
   transactionCategorySyncSchema,
@@ -104,5 +105,22 @@ describe('G3 · payload del pago programado', () => {
     expect(scheduledPaymentSyncSchema.safeParse(pago({ amount: 0 })).success).toBe(false);
     expect(scheduledPaymentSyncSchema.safeParse(pago({ direction: 'X' })).success).toBe(false);
     expect(scheduledPaymentSyncSchema.safeParse(pago({ sourceType: 'OTRO' })).success).toBe(false);
+  });
+});
+
+describe('G4 · payload de la regla automática', () => {
+  const regla = (extra: Record<string, unknown> = {}) => ({
+    id: uuid(95), name: 'Comisiones del banco', accountId: null, priority: 100, status: 'ACTIVE', version: 1,
+    match: { descriptionContains: 'COMISION', sign: 'OUT' }, action: { type: 'SET_CATEGORY', categoryId: uuid(2) }, ...extra,
+  });
+
+  it('una regla de categoría válida pasa', () => {
+    expect(reconciliationRuleSyncSchema.safeParse(regla()).success).toBe(true);
+  });
+
+  it('las validaciones de la API valen igual: sin categoría o con rango al revés no pasa', () => {
+    expect(reconciliationRuleSyncSchema.safeParse(regla({ action: { type: 'SET_CATEGORY' } })).success).toBe(false);
+    expect(reconciliationRuleSyncSchema.safeParse(regla({ match: { descriptionContains: 'X1', amountMin: 10, amountMax: 5 } })).success).toBe(false);
+    expect(reconciliationRuleSyncSchema.safeParse(regla({ id: undefined })).success).toBe(false);
   });
 });
