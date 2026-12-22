@@ -217,7 +217,9 @@ const lineaDeEstadoSchema = z.object({
  * Estado de cuenta con sus líneas (A4.1). Las líneas viajan dentro del estado: no tienen versión propia, y la
  * unidad que se versiona y se concilia es el estado entero. `RECONCILIATION_ID` de los movimientos apunta a su `id`.
  *
- * El escritorio importa tabular (CSV/XLSX); PDF y foto —que cuestan un modelo— siguen siendo de la nube.
+ * Las dos puntas importan lo mismo: CSV, Excel, PDF y foto. El PDF y la foto los lee siempre la nube (cuestan un
+ * modelo): el escritorio los manda a `POST /api/bank-statements/extract` y guarda la lectura revisada aquí, con la
+ * llave del original en `sourceFileKey` (tanda G6). La llave es la de la nube: `bank-statements/{tenantId}/…`.
  */
 export const bankStatementSyncSchema = z.object({
     id: z.string().uuid(),
@@ -229,6 +231,8 @@ export const bankStatementSyncSchema = z.object({
     currency: z.string().length(3),
     source: z.enum(BANKING_CONSTANTS.STATEMENT_SOURCES),
     extractor: texto(100).nullish(),
+    /** G6 · Llave del original en el almacén de la nube; null en CSV, Excel y captura manual. */
+    sourceFileKey: texto(300).nullish(),
     status: z.enum(BANKING_CONSTANTS.STATEMENT_STATUSES),
     closedBy: z.string().max(36).nullish(),
     closedAt: z.coerce.date().nullish(),
