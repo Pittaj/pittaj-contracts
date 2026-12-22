@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bankAccountSyncSchema,
   bankStatementSyncSchema,
+  scheduledPaymentSyncSchema,
   bankTransactionSyncSchema,
   bankTransferSyncSchema,
   transactionCategorySyncSchema,
@@ -79,5 +80,29 @@ describe('A4.1 · payload del estado de cuenta', () => {
   it('el movimiento puede traer la conciliación que lo confirmó', () => {
     const m = bankTransactionSyncSchema.parse({ ...movimiento, status: 'CLEARED', reconciliationId: uuid(70) });
     expect(m.reconciliationId).toBe(uuid(70));
+  });
+});
+
+describe('G3 · payload del pago programado', () => {
+  const pago = (extra: Record<string, unknown> = {}) => ({
+    id: uuid(90), direction: 'OUT', categoryId: uuid(2), bankAccountId: null, amount: 8500, currency: 'MXN',
+    description: 'Renta del local', dueDate: '2027-01-05', accrualDate: '2026-12-31', sourceType: 'MANUAL', version: 1, ...extra,
+  });
+
+  it('un pago pendiente pasa, sin cuenta todavía', () => {
+    expect(scheduledPaymentSyncSchema.safeParse(pago()).success).toBe(true);
+  });
+
+  it('pagado y cancelado viajan como hechos, no como estado', () => {
+    expect(scheduledPaymentSyncSchema.safeParse(pago({ settledTransactionId: uuid(91) })).success).toBe(true);
+    expect(scheduledPaymentSyncSchema.safeParse(pago({ cancelledAt: '2026-12-22T18:00:00.000Z', cancelReason: 'Ya no aplica' })).success).toBe(true);
+    expect(scheduledPaymentSyncSchema.safeParse(pago({ status: 'SETTLED' })).success).toBe(true); // campo ajeno: se ignora
+    expect(scheduledPaymentSyncSchema.parse(pago({ status: 'SETTLED' }))).not.toHaveProperty('status');
+  });
+
+  it('el importe es positivo y la dirección y el origen son cerrados', () => {
+    expect(scheduledPaymentSyncSchema.safeParse(pago({ amount: 0 })).success).toBe(false);
+    expect(scheduledPaymentSyncSchema.safeParse(pago({ direction: 'X' })).success).toBe(false);
+    expect(scheduledPaymentSyncSchema.safeParse(pago({ sourceType: 'OTRO' })).success).toBe(false);
   });
 });

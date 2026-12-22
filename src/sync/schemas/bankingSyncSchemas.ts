@@ -149,6 +149,36 @@ export const cashCountSyncSchema = z.object({
     version: z.number().int().min(1),
 });
 
+/**
+ * Tanda G3 (2026-12-22): el pago programado (`scheduled-payment`, Bancos N4) viaja como las demás piezas de Bancos.
+ *
+ * Su estado no viaja: se deriva de dos **hechos** —`settledTransactionId` (pagada) y `cancelledAt` (cancelada)— y del
+ * reloj (vencida). Un hecho, una vez puesto, ya no se quita: la nube lo conserva aunque llegue un cambio sin él. Así
+ * dos puntas que pagan o cancelan sin red no se pisan con «gana el último» (§4 del mandato de paridad).
+ *
+ * El movimiento que liquida (`settledTransactionId`) sube antes como `bank-transaction`: la nube tiene la llave foránea.
+ */
+export const scheduledPaymentSyncSchema = z.object({
+    id: z.string().uuid(),
+    direction: z.enum(['IN', 'OUT']),
+    categoryId: z.string().uuid(),
+    bankAccountId: z.string().uuid().nullish(),
+    amount: importe.positive().max(LIMITS.MAX_AMOUNT),
+    currency: z.string().length(3),
+    description: z.string().trim().min(1).max(BANKING_CONSTANTS.SCHEDULED_PAYMENT_LIMITS.MAX_DESCRIPTION_LENGTH),
+    dueDate: fechaCivil,
+    accrualDate: fechaCivil,
+    sourceType: z.enum(BANKING_CONSTANTS.SCHEDULED_PAYMENT_SOURCE_TYPES),
+    sourceId: z.string().uuid().nullish(),
+    templateId: z.string().uuid().nullish(),
+    settledTransactionId: z.string().uuid().nullish(),
+    /** ISO 8601 con hora. */
+    cancelledAt: z.string().datetime({ offset: true }).nullish(),
+    cancelReason: texto(200).nullish(),
+    version: z.number().int().min(1),
+});
+
+export type ScheduledPaymentSync = z.infer<typeof scheduledPaymentSyncSchema>;
 export type CashCountSync = z.infer<typeof cashCountSyncSchema>;
 export type BankAccountSync = z.infer<typeof bankAccountSyncSchema>;
 export type TransactionCategorySync = z.infer<typeof transactionCategorySyncSchema>;
