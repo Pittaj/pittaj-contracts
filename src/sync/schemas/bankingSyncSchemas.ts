@@ -17,6 +17,7 @@
 
 import { z } from 'zod';
 import { BANKING_CONSTANTS } from '../../banking/constants/bankingConstants.js';
+import { upsertReconciliationRuleSchema } from '../../banking/schemas/bankingSchemas.js';
 
 const { LIMITS } = BANKING_CONSTANTS;
 
@@ -149,6 +150,49 @@ export const cashCountSyncSchema = z.object({
     version: z.number().int().min(1),
 });
 
+/**
+ * Tanda G3 (2026-12-22): el pago programado (`scheduled-payment`, Bancos N4) viaja como las demás piezas de Bancos.
+ *
+ * Su estado no viaja: se deriva de dos **hechos** —`settledTransactionId` (pagada) y `cancelledAt` (cancelada)— y del
+ * reloj (vencida). Un hecho, una vez puesto, ya no se quita: la nube lo conserva aunque llegue un cambio sin él. Así
+ * dos puntas que pagan o cancelan sin red no se pisan con «gana el último» (§4 del mandato de paridad).
+ *
+ * El movimiento que liquida (`settledTransactionId`) sube antes como `bank-transaction`: la nube tiene la llave foránea.
+ */
+export const scheduledPaymentSyncSchema = z.object({
+    id: z.string().uuid(),
+    direction: z.enum(['IN', 'OUT']),
+    categoryId: z.string().uuid(),
+    bankAccountId: z.string().uuid().nullish(),
+    amount: importe.positive().max(LIMITS.MAX_AMOUNT),
+    currency: z.string().length(3),
+    description: z.string().trim().min(1).max(BANKING_CONSTANTS.SCHEDULED_PAYMENT_LIMITS.MAX_DESCRIPTION_LENGTH),
+    dueDate: fechaCivil,
+    accrualDate: fechaCivil,
+    sourceType: z.enum(BANKING_CONSTANTS.SCHEDULED_PAYMENT_SOURCE_TYPES),
+    sourceId: z.string().uuid().nullish(),
+    templateId: z.string().uuid().nullish(),
+    settledTransactionId: z.string().uuid().nullish(),
+    /** ISO 8601 con hora. */
+    cancelledAt: z.string().datetime({ offset: true }).nullish(),
+    cancelReason: texto(200).nullish(),
+    version: z.number().int().min(1),
+});
+
+export type ScheduledPaymentSync = z.infer<typeof scheduledPaymentSyncSchema>;
+
+/**
+ * Tanda G4 (2026-12-22): la regla automática de la conciliación (`reconciliation-rule`). Las mismas validaciones que
+ * la API (`upsertReconciliationRuleSchema`), con el id obligatorio, el estado y la versión. Desactivar es cambiar el
+ * estado; el borrado de la nube baja como delete.
+ */
+export const reconciliationRuleSyncSchema = upsertReconciliationRuleSchema.omit({ id: true }).extend({
+    id: z.string().uuid(),
+    status: z.enum(['ACTIVE', 'INACTIVE']),
+    version: z.number().int().min(1),
+});
+
+export type ReconciliationRuleSync = z.infer<typeof reconciliationRuleSyncSchema>;
 export type CashCountSync = z.infer<typeof cashCountSyncSchema>;
 export type BankAccountSync = z.infer<typeof bankAccountSyncSchema>;
 export type TransactionCategorySync = z.infer<typeof transactionCategorySyncSchema>;
@@ -173,7 +217,9 @@ const lineaDeEstadoSchema = z.object({
  * Estado de cuenta con sus líneas (A4.1). Las líneas viajan dentro del estado: no tienen versión propia, y la
  * unidad que se versiona y se concilia es el estado entero. `RECONCILIATION_ID` de los movimientos apunta a su `id`.
  *
- * El escritorio importa tabular (CSV/XLSX); PDF y foto —que cuestan un modelo— siguen siendo de la nube.
+ * Las dos puntas importan lo mismo: CSV, Excel, PDF y foto. El PDF y la foto los lee siempre la nube (cuestan un
+ * modelo): el escritorio los manda a `POST /api/bank-statements/extract` y guarda la lectura revisada aquí, con la
+ * llave del original en `sourceFileKey` (tanda G6). La llave es la de la nube: `bank-statements/{tenantId}/…`.
  */
 export const bankStatementSyncSchema = z.object({
     id: z.string().uuid(),
@@ -185,6 +231,8 @@ export const bankStatementSyncSchema = z.object({
     currency: z.string().length(3),
     source: z.enum(BANKING_CONSTANTS.STATEMENT_SOURCES),
     extractor: texto(100).nullish(),
+    /** G6 · Llave del original en el almacén de la nube; null en CSV, Excel y captura manual. */
+    sourceFileKey: texto(300).nullish(),
     status: z.enum(BANKING_CONSTANTS.STATEMENT_STATUSES),
     closedBy: z.string().max(36).nullish(),
     closedAt: z.coerce.date().nullish(),

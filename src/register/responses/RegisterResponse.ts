@@ -20,6 +20,11 @@ export type RegisterStatus = 'ACTIVE' | 'INACTIVE';
 export interface RegisterResponse {
     readonly id: string;
     readonly name: string;
+    /**
+     * (2026-12-22) Etiqueta corta de la caja («C1»), de 1 a 5 letras o dígitos. Null en las cajas que
+     * subieron antes de que la nube la guardara (el escritorio la manda desde agosto).
+     */
+    readonly code: string | null;
     readonly status: RegisterStatus;
 
     /** Ubicación/sucursal asociada (texto libre, null = sin asignar). */
