@@ -128,6 +128,25 @@ export const bankTransactionSyncSchema = z.object({
     userId: z.string().uuid().nullish(),
     status: z.enum(BANKING_CONSTANTS.TRANSACTION_STATUSES),
     version: z.number().int().min(1),
+    /**
+     * H4 · Los cobros de cliente que explica este depósito (B2): el reparto `CUST_PAYMENT` del movimiento. Baja
+     * siempre (lista vacía si no trae ninguno) y el escritorio lo sube cuando vincula o crea un cobro desde el
+     * depósito, con la versión del movimiento subida. **Ausente** al subir = «no lo toco» (un escritorio viejo, o
+     * un cambio que no es del reparto); **lista vacía** = desvincular todo.
+     *
+     * Folio y cliente van como foto del momento, igual que en la nube: el cobro puede no haber subido todavía.
+     */
+    customerPayments: z
+        .array(
+            z.object({
+                customerPaymentId: z.string().uuid(),
+                appliedAmount: importe.positive(),
+                folio: texto(50).nullish(),
+                customerName: texto(200).nullish(),
+            }),
+        )
+        .max(100)
+        .optional(),
 });
 
 /**
