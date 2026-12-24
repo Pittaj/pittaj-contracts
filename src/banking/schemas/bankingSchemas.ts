@@ -552,6 +552,27 @@ export const registerLoanPaymentSchema = z
     path: ['fromAccountId'],
   });
 
+/**
+ * POST /api/bank-transactions/fee-cfdis/:receivedCfdiId — E5 · Ligar la factura de comisiones de la
+ * pasarela a sus movimientos de comisión e IVA (`COMISION_BANCARIA`, `IVA_ACREDITABLE`).
+ *
+ * No crea gasto: la comisión ya está en Bancos desde la liquidación. Pone el UUID en los movimientos
+ * y marca el comprobante «Vinculado». Si la factura dice más de lo que suman, `difference: 'RECORD'`
+ * registra lo que falta como comisión (e IVA) en `accountId`, el día del comprobante; con `'NONE'` la
+ * diferencia se queda a la vista en el vínculo.
+ */
+export const linkCfdiToBankFeesSchema = z
+  .object({
+    transactionIds: z.array(z.string().uuid()).min(1, 'Elige al menos una comisión').max(500),
+    difference: z.enum(['NONE', 'RECORD']).default('NONE'),
+    /** Dónde se registra la diferencia (la cuenta de la pasarela). Solo con `difference: 'RECORD'`. */
+    accountId: z.string().uuid().nullish(),
+  })
+  .refine((v) => v.difference !== 'RECORD' || !!v.accountId, {
+    message: 'Elige la cuenta donde se registra la diferencia',
+    path: ['accountId'],
+  });
+
 /** POST /api/bank-statements/:id/close — Cerrar la conciliación (irreversible). */
 export const closeBankStatementSchema = z.object({
   /** Confirmación explícita: cerrar no se deshace, se corrige con contramovimientos. */
