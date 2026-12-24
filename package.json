@@ -93,6 +93,10 @@
       "types": "./src/portada/index.ts",
       "import": "./dist/portada/index.js"
     },
+    "./reportes-de-ventas": {
+      "types": "./src/reportes-de-ventas/index.ts",
+      "import": "./dist/reportes-de-ventas/index.js"
+    },
     "./onboarding/schemas": {
       "types": "./src/onboarding/schemas/index.ts",
       "import": "./dist/onboarding/schemas/index.js"
