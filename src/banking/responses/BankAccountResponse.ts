@@ -9,7 +9,7 @@ import type { CreditCardCyclePrimitives, CreditCardConfigPrimitives } from '../p
 export interface BankAccountResponse {
   readonly id: string;
   readonly name: string;
-  /** BANK / CASH / CREDIT_CARD / PSP / TRANSIT (sistema). */
+  /** BANK / CASH / CREDIT_CARD / PSP / LOAN / TRANSIT (sistema). */
   readonly kind: string;
   readonly bankName: string | null;
   readonly accountNumber: string | null;

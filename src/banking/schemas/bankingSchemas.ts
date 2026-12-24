@@ -519,6 +519,39 @@ export const registerPspSettlementSchema = z
     path: ['commissionAmount'],
   });
 
+/**
+ * POST /api/bank-transactions/loan-payments — E4 · Pago de un préstamo, partido en capital e intereses.
+ *
+ * Lo que sale de la cuenta que paga es UN descuento del banco, pero son dos hechos distintos: el
+ * **capital** baja la deuda (un traspaso a la cuenta `LOAN`, no es gasto) y los **intereses** sí
+ * son gasto financiero, con su IVA acreditable aparte. Todo nace en la misma transacción.
+ *
+ * El id lo genera quien captura (sync-ready): es el id del traspaso del capital, y las patas de
+ * intereses lo llevan como origen (`LOAN_PAYMENT`). Reintentar con el mismo id no duplica.
+ */
+export const registerLoanPaymentSchema = z
+  .object({
+    id: z.string().uuid(),
+    /** La cuenta `LOAN` que se abona. */
+    loanAccountId: z.string().uuid(),
+    /** La cuenta de donde sale el dinero (banco, efectivo, pasarela). */
+    fromAccountId: z.string().uuid(),
+    date: isoDateSchema,
+    principalAmount: z.number().min(0).max(LIMITS.MAX_AMOUNT),
+    interestAmount: z.number().min(0).max(LIMITS.MAX_AMOUNT),
+    interestTaxAmount: z.number().min(0).max(LIMITS.MAX_AMOUNT),
+    reference: z.string().trim().max(LIMITS.MAX_REFERENCE_LENGTH).nullish(),
+    notes: z.string().trim().max(LIMITS.MAX_NOTES_LENGTH).nullish(),
+  })
+  .refine((v) => v.principalAmount + v.interestAmount + v.interestTaxAmount > 0, {
+    message: 'El pago necesita capital o intereses',
+    path: ['principalAmount'],
+  })
+  .refine((v) => v.loanAccountId !== v.fromAccountId, {
+    message: 'El préstamo no se paga desde sí mismo',
+    path: ['fromAccountId'],
+  });
+
 /** POST /api/bank-statements/:id/close — Cerrar la conciliación (irreversible). */
 export const closeBankStatementSchema = z.object({
   /** Confirmación explícita: cerrar no se deshace, se corrige con contramovimientos. */

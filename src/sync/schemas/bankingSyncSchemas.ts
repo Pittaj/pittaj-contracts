@@ -38,7 +38,7 @@ const tarjetaSchema = z
 export const bankAccountSyncSchema = z.object({
     id: z.string().uuid(),
     name: z.string().min(LIMITS.MIN_NAME_LENGTH).max(LIMITS.MAX_NAME_LENGTH),
-    kind: z.enum(['BANK', 'CASH', 'CREDIT_CARD', 'PSP']),
+    kind: z.enum(['BANK', 'CASH', 'CREDIT_CARD', 'PSP', 'LOAN']),
     bankName: texto(LIMITS.MAX_BANK_NAME_LENGTH).nullish(),
     accountNumber: texto(LIMITS.MAX_ACCOUNT_NUMBER_LENGTH).nullish(),
     clabe: texto(LIMITS.CLABE_LENGTH).nullish(),
