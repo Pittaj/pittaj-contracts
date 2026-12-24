@@ -8,4 +8,6 @@ export * from './PayableDocumentResponse.js';
 export * from './BankReportResponses.js';
 export * from './ScheduledPaymentResponse.js';
 export * from './PspSettlementResponse.js';
+export * from './LoanPaymentResponse.js';
+export * from './BankFeeCfdiResponse.js';
 export * from './CustomerPaymentCandidateResponse.js';

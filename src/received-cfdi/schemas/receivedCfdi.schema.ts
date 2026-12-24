@@ -25,8 +25,15 @@ export type ReceivedCfdiStatusValue = (typeof RECEIVED_CFDI_STATUSES)[number];
 export const RECEIVED_CFDI_ORIGINS = ['MANUAL', 'SAT'] as const;
 export type ReceivedCfdiOriginValue = (typeof RECEIVED_CFDI_ORIGINS)[number];
 
-/** Qué clase de documento nuestro quedó ligado al comprobante. */
-export const RECEIVED_CFDI_LINK_KINDS = ['PURCHASE', 'SUPPLIER_NOTE'] as const;
+/**
+ * Qué clase de documento nuestro quedó ligado al comprobante.
+ *
+ * `BANK_FEES` (E5 de plan-gastos-que-guian): la factura mensual de comisiones de la pasarela
+ * (Mercado Pago, Clip) ligada a los movimientos de comisión e IVA que ya están en Bancos. No crea
+ * gasto —la comisión ya se registró al liquidar—; `linkedDocumentId` es el primero de esos
+ * movimientos, y todos llevan el UUID en `cfdiUuids`. Cabe en el `varchar(15)` de la columna.
+ */
+export const RECEIVED_CFDI_LINK_KINDS = ['PURCHASE', 'SUPPLIER_NOTE', 'BANK_FEES'] as const;
 export type ReceivedCfdiLinkKindValue = (typeof RECEIVED_CFDI_LINK_KINDS)[number];
 
 /**

@@ -42,8 +42,15 @@ export const BANKING_CONSTANTS = {
     MAX_PAGE_SIZE: 100,
   },
 
-  /** Tipos de cuenta. TRANSIT = cuenta puente del sistema ("Fondos en tránsito"). */
-  ACCOUNT_KINDS: ['BANK', 'CASH', 'CREDIT_CARD', 'PSP', 'TRANSIT'] as const,
+  /**
+   * Tipos de cuenta. TRANSIT = cuenta puente del sistema ("Fondos en tránsito").
+   *
+   * `LOAN` (E4 de plan-gastos-que-guian, 2026-12-24): un préstamo que el negocio **debe** — Mercado
+   * Lending, un crédito simple del banco. Como la tarjeta, su saldo es deuda (naturaleza acreedora):
+   * el dinero recibido sale de ella por traspaso y el capital de cada pago vuelve a ella. Sus
+   * movimientos nacen conciliados: no hay estado de cuenta que la contradiga. Cae en `202-01`.
+   */
+  ACCOUNT_KINDS: ['BANK', 'CASH', 'CREDIT_CARD', 'PSP', 'TRANSIT', 'LOAN'] as const,
 
   /**
    * Qué lugar de efectivo es una cuenta `CASH` (E1 de plan-efectivo).
@@ -106,6 +113,11 @@ export const BANKING_CONSTANTS = {
      * la devolución. **Sí postea** (banco contra la puente, al conciliar), igual que un cobro.
      */
     'SALES_RETURN',
+    /**
+     * E4 de plan-gastos-que-guian · Los intereses y su IVA de un pago de préstamo. El id de origen es
+     * el del traspaso que lleva el capital a la cuenta `LOAN`: con él se ve el pago entero.
+     */
+    'LOAN_PAYMENT',
   ] as const,
 
   /** Tipo de contraparte de un movimiento. */
@@ -489,6 +501,14 @@ export const BANKING_SYSTEM_CATEGORIES: readonly SystemCategoryDef[] = [
   { code: 'TRASPASO', name: 'Traspaso', flow: 'BOTH', ledgerAccountCode: '103-03' },
 
   /**
+   * E4 de plan-gastos-que-guian · Los intereses de un préstamo, la parte del pago que **sí es gasto**
+   * (el capital es un traspaso a la cuenta `LOAN`). `701-04` porque el caso que lo abrió es una
+   * financiera (Mercado Lending, SOFOM): el banco va a `701-03` y un particular a `701-05`, y eso se
+   * cambia en el mapeo de la categoría como cualquier otro.
+   */
+  { code: 'INTERESES_PRESTAMO', name: 'Intereses de préstamo', flow: 'OUT', ledgerAccountCode: '701-04' },
+
+  /**
    * ── El dinero del socio, en seis ──
    *
    * `APORTACION_SOCIO` y `RETIRO_SOCIO` no se podían mapear porque **cambian de naturaleza entre
@@ -531,6 +551,12 @@ export const BANKING_SYSTEM_CATEGORIES: readonly SystemCategoryDef[] = [
  * Por **código** y no por nombre: ver `SystemCategoryDef.code`.
  */
 export const TRANSFER_CATEGORY_CODE = 'TRASPASO';
+
+/** E4 · Categoría de sistema de los intereses de un pago de préstamo. */
+export const LOAN_INTEREST_CATEGORY_CODE = 'INTERESES_PRESTAMO';
+
+/** E4 · Cuenta contable por omisión de una cuenta `LOAN`: Préstamos bancarios y financieros (202.01). */
+export const LOAN_LEDGER_ACCOUNT_CODE = '202-01';
 
 /**
  * Categoría de sistema donde caen los ajustes de centavos de la conciliación.

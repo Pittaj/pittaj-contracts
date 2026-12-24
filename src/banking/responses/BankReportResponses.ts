@@ -13,7 +13,7 @@
 export interface AccountBalanceRow {
   readonly accountId: string;
   readonly accountName: string;
-  /** `BANK` / `CASH` / `CREDIT_CARD` / `PSP`. */
+  /** `BANK` / `CASH` / `CREDIT_CARD` / `PSP` / `LOAN`. */
   readonly kind: string;
   readonly currency: string;
   readonly locationName: string | null;
