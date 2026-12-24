@@ -8,6 +8,7 @@ import {
     armarVentasPorCliente,
     armarVentasPorPeriodo,
     armarVentasPorProducto,
+    diasDelReporte,
     nombreDeLaCaja,
     nombreDelCajero,
     periodoAnterior,
@@ -143,5 +144,18 @@ describe('armarVentasPorCajaYCajero', () => {
         expect(r.porCaja[1]!.ticketPromedio).toBe(100);
         expect(r.neto).toBe(700);
         expect(r.tickets).toBe(3);
+    });
+});
+
+describe('diasDelReporte', () => {
+    it('sin fechas, el mes en curso hasta hoy', () => {
+        expect(diasDelReporte(undefined, undefined, '2026-12-24')).toEqual({ desde: '2026-12-01', hasta: '2026-12-24' });
+    });
+
+    it('rechaza fechas mal escritas, imposibles o al revés', () => {
+        expect(diasDelReporte('2026-2-1', '2026-02-10', '2026-12-24')).toBeNull();
+        expect(diasDelReporte('2026-02-30', '2026-03-01', '2026-12-24')).toBeNull();
+        expect(diasDelReporte('2026-03-10', '2026-03-01', '2026-12-24')).toBeNull();
+        expect(diasDelReporte('2026-03-01', '2026-03-01', '2026-12-24')).toEqual({ desde: '2026-03-01', hasta: '2026-03-01' });
     });
 });
