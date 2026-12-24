@@ -36,6 +36,18 @@ const ultimoDelMes = (d: Dia): Dia => {
     return aDia(new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + 1, 0)));
 };
 
+/**
+ * Los días que pide un reporte (`?desde=&hasta=`, `AAAA-MM-DD`, inclusive). Sin ellos, el mes en
+ * curso hasta `hoy`. `null` si vienen mal o al revés. Lo usan las rutas de Ventas y de Compras.
+ */
+export function diasDelReporte(desde: string | undefined, hasta: string | undefined, hoy: Dia): { desde: Dia; hasta: Dia } | null {
+    const d = desde ?? `${hoy.slice(0, 8)}01`;
+    const h = hasta ?? hoy;
+    const valido = (x: string) => /^\d{4}-\d{2}-\d{2}$/.test(x) && aDia(aFecha(x)) === x;
+    if (!valido(d) || !valido(h) || h < d) return null;
+    return { desde: d, hasta: h };
+}
+
 /** ¿Es `[desde, hasta]` un mes de calendario completo? */
 export function esMesCompleto(desde: Dia, hasta: Dia): boolean {
     return desde.endsWith('-01') && hasta === ultimoDelMes(desde);
