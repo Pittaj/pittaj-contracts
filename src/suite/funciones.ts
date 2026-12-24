@@ -114,9 +114,14 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
         id: 'ventas.reportes',
         nombre: 'Reportes de ventas',
         appId: 'ventas',
-        descripcion: 'Ventas por periodo, por cliente y por producto.',
+        descripcion: 'Ventas por periodo, por cliente, por producto y por caja y cajero.',
         teSirveSi: 'quieres comparar meses o ver a quién le vendes más',
-        modulos: [m('ventas', 'reportes/por-periodo'), m('ventas', 'reportes/por-cliente'), m('ventas', 'reportes/por-producto')],
+        modulos: [
+            m('ventas', 'reportes/por-periodo'),
+            m('ventas', 'reportes/por-cliente'),
+            m('ventas', 'reportes/por-producto'),
+            m('ventas', 'reportes/por-caja-cajero'),
+        ],
     },
     // ── Inventario ──
     {

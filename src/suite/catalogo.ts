@@ -99,6 +99,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'reportes/por-periodo', nombre: 'Ventas por Período' },
             { ruta: 'reportes/por-cliente', nombre: 'Por Cliente' },
             { ruta: 'reportes/por-producto', nombre: 'Por Producto' },
+            { ruta: 'reportes/por-caja-cajero', nombre: 'Por Caja y Cajero' },
             { ruta: 'configuracion/condiciones-pago', nombre: 'Condiciones de Pago' },
             { ruta: 'configuracion/general', nombre: 'General' },
         ],
