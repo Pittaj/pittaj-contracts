@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { CUSTOMER_CONSTANTS } from '../constants/index.js';
 import { syncPushRequestSchema, syncPullRequestSchema } from '../../sync/index.js';
+import { comercialDelClienteSchema } from '../condicionesComerciales.js';
 
 
 const { LIMITS, TYPES, STATUSES } = CUSTOMER_CONSTANTS;
@@ -84,6 +85,8 @@ export const createCustomerSchema = z.object({
     creditConfig: customerCreditConfigSchema.optional(),
     address: customerAddressSchema.nullable().optional(),
     notes: z.string().max(LIMITS.MAX_NOTES_LENGTH).nullable().optional(),
+    /** V1 · lista de precios, grupo y condición de pago propios del cliente. */
+    comercial: comercialDelClienteSchema.optional(),
 });
 
 /** PUT /api/customers/:id — Actualizar cliente */
@@ -97,6 +100,8 @@ export const updateCustomerSchema = z.object({
     address: customerAddressSchema.nullable().optional(),
     creditConfig: customerCreditConfigSchema.optional(),
     notes: z.string().max(LIMITS.MAX_NOTES_LENGTH).nullable().optional(),
+    /** V1 · lista de precios, grupo y condición de pago propios del cliente. */
+    comercial: comercialDelClienteSchema.optional(),
 });
 
 /** DELETE /api/customers/:id (query params) */

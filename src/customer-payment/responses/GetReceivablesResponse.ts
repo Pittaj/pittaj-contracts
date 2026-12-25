@@ -12,7 +12,8 @@
  * correctas: el ticket registra CON QUÉ se pagó —de ahí sale lo fiado— y el pedido registra CUÁNTO
  * se ha abonado. La venta sin caja (F3.1) se debe entera: su saldo es su total menos sus cobros.
  */
-export const RECEIVABLE_DOCUMENT_TYPES = ['TICKET', 'SALES_ORDER', 'DIRECT_SALE'] as const;
+/** V5 · `SALES_DELIVERY`: la remisión sin factura (se debe lo remitido, V-4). */
+export const RECEIVABLE_DOCUMENT_TYPES = ['TICKET', 'SALES_ORDER', 'DIRECT_SALE', 'SALES_DELIVERY'] as const;
 export type ReceivableDocumentType = (typeof RECEIVABLE_DOCUMENT_TYPES)[number];
 
 /** Un documento con saldo. */

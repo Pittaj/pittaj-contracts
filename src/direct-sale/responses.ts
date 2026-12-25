@@ -27,6 +27,11 @@ export interface DirectSaleCfdiResult {
     readonly status: 'stamped' | 'already-stamped' | 'registered' | 'failed' | 'blocked';
     readonly uuid: string | null;
     readonly message?: string;
+    /**
+     * V8 · La factura de un pedido con anticipos facturados: el Egreso que los aplica (relación 07,
+     * forma 30). Si falló, la factura ya quedó timbrada y se reintenta desde la ficha del pedido.
+     */
+    readonly aplicacion?: { readonly status: string; readonly uuid: string | null; readonly message?: string };
 }
 
 export interface DirectSaleLineResponse {
@@ -74,6 +79,8 @@ export interface DirectSaleResponse {
     /** `YYYY-MM-DD`: la fecha contable y de la que sale la antigüedad. */
     readonly issueDate: string;
     readonly dueDate: string | null;
+    /** V6 de plan-ventas-completa · El pedido del que nace la factura, si nace de remisiones. */
+    readonly salesOrderId?: string | null;
     readonly reference: string | null;
     readonly notes: string | null;
     readonly subtotal: number;

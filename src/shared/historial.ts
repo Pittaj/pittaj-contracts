@@ -28,7 +28,9 @@ export type EntidadConHistorial =
     // Tanda C: los catálogos que tenían diálogo propio (2026-12-16).
     | 'label_template' | 'count_plan' | 'ledger_account' | 'fixed_asset'
     // Tanda G1: la caja registradora se edita también en la web (2026-12-22).
-    | 'register';
+    | 'register'
+    // V8 de plan-ventas-completa: las condiciones comerciales de Ventas (2026-12-25).
+    | 'customer_group' | 'payment_term';
 
 /** Los filtros del historial. Cada entidad usa los suyos (`FILTROS_DEL_HISTORIAL`). */
 export type GrupoDeCampo = 'precio' | 'inventario' | 'datos' | 'fiscal' | 'credito';
@@ -303,6 +305,22 @@ export const CAMPOS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonly
         d('abbreviation', 'Abreviatura'),
         d('status', 'Estado', 'opcion'),
     ],
+    // ── V8 de plan-ventas-completa (2026-12-25) ──
+    customer_group: [
+        d('nombre', 'Nombre'),
+        d('descripcion', 'Descripción'),
+        { ruta: 'priceListId', etiqueta: 'Lista de precios', grupo: 'precio', formato: 'referencia' },
+        c('paymentTermId', 'Condición de pago', 'referencia'),
+        c('topeDeCredito', 'Tope de crédito', 'dinero'),
+        d('activo', 'Activo', 'si-no'),
+    ],
+    payment_term: [
+        d('nombre', 'Nombre'),
+        c('dias', 'Días de plazo', 'numero'),
+        c('descuentoPct', 'Descuento por pronto pago', 'porcentaje'),
+        c('diasDescuento', 'Días para el descuento', 'numero'),
+        d('activa', 'Activa', 'si-no'),
+    ],
     // ── Tanda B (2026-12-16) ──
     bank_account: [
         d('name', 'Nombre'),
@@ -440,6 +458,8 @@ export const FILTROS_DEL_HISTORIAL: Readonly<Record<EntidadConHistorial, Readonl
     payment_method: [],
     document_series: [],
     measure_unit: [],
+    customer_group: [{ grupo: 'datos', etiqueta: 'Datos' }, { grupo: 'precio', etiqueta: 'Precio' }, { grupo: 'credito', etiqueta: 'Crédito' }],
+    payment_term: [],
     bank_account: [],
     reconciliation_rule: [],
     role: [],
@@ -472,6 +492,8 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     payment_method: 'método de pago',
     document_series: 'serie',
     measure_unit: 'unidad de medida',
+    customer_group: 'grupo de cliente',
+    payment_term: 'condición de pago',
     bank_account: 'cuenta',
     reconciliation_rule: 'regla',
     role: 'rol',
@@ -483,7 +505,7 @@ export const NOMBRE_DE_ENTIDAD: Readonly<Record<EntidadConHistorial, string>> = 
     register: 'caja',
 };
 
-const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule', 'label_template', 'ledger_account', 'register']);
+const FEMENINAS: ReadonlySet<string> = new Set(['warehouse', 'category', 'company', 'location', 'recipe', 'price_list', 'promotion', 'business_line', 'document_series', 'measure_unit', 'bank_account', 'reconciliation_rule', 'label_template', 'ledger_account', 'register', 'payment_term']);
 
 /** Si el nombre de la entidad va con «la» («la bodega», «la receta»). */
 export function esFemenina(entidad: string): boolean {

@@ -37,7 +37,7 @@ export interface CustomerPaymentApplicationPrimitives {
      * cobra. Una columna que se llamara `ticketId` y a veces guardara un pedido mentiría sobre a
      * qué se abonó, y esa mentira acaba en un reporte de antigüedad.
      */
-    readonly documentType: 'TICKET' | 'SALES_ORDER' | 'DIRECT_SALE';
+    readonly documentType: 'TICKET' | 'SALES_ORDER' | 'DIRECT_SALE' | 'SALES_DELIVERY';
     /** Documento que se abona (`posTickets.id`, `salesOrders.id` o `directSales.id`). */
     readonly documentId: string;
     /** Folio del documento, copiado para leer el cobro sin volver a él. */

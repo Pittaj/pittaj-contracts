@@ -17,7 +17,7 @@
  */
 
 import { z } from 'zod';
-import { RETURN_RESOLUTIONS } from '../primitives/salesReturnPrimitives.js';
+import { RESOLUCIONES_DE_CAJA } from '../primitives/salesReturnPrimitives.js';
 
 /** Renglón de la devolución en el body del comando. */
 export const processReturnLineSchema = z.object({
@@ -45,7 +45,7 @@ export const processReturnSchema = z
         /** Ticket origen (opcional; null/omitido = devolución sin ticket ligado). */
         originTicketId: z.string().optional(),
         /** Resolución del importe: CASH | CREDIT_NOTE | TRANSFER. */
-        resolution: z.enum(RETURN_RESOLUTIONS),
+        resolution: z.enum(RESOLUCIONES_DE_CAJA),
         /**
          * Sesión de caja. Obligatoria en CASH (de ahí sale el efectivo) y en TRANSFER: aunque la
          * transferencia no mueva el cajón, la devolución sigue siendo un acto del turno y de la
