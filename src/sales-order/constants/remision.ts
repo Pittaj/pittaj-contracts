@@ -72,6 +72,10 @@ export interface SalesDeliveryPrimitives {
     readonly currency: string;
     /** La factura (venta sin caja) que la ampara (V6). Con factura, la deuda es de la factura. */
     readonly directSaleId: string | null;
+    /**
+     * V7 · Lo ya devuelto de cada renglón (`lineId → cantidad`). Solo lo trae `GET /:id`; las listas no.
+     */
+    readonly devuelto?: Readonly<Record<string, number>>;
     readonly cancellationReason: string | null;
     readonly cancelledAt: string | null;
     readonly userId: string;
