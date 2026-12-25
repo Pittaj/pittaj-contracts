@@ -33,3 +33,4 @@ export const SALES_ORDER_CONSTANTS = {
 } as const;
 
 export * from './pedido.js';
+export * from './remision.js';

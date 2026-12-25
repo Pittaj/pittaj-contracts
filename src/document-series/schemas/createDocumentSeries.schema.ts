@@ -27,6 +27,8 @@ export const DOCUMENT_TYPES = [
     'PURCHASE',
     /** C7 · El folio de una orden de compra (`OC-#####` / `OC-{equipo}-#####` si no hay serie). */
     'PURCHASE_ORDER',
+    /** V5 de plan-ventas-completa · El folio de una remisión (`REM-#####` / `REM-{equipo}-#####` si no hay serie). */
+    'DELIVERY',
 ] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
@@ -53,11 +55,12 @@ export function esSerieDeCompras(t: string): boolean {
 
 /**
  * V2 de plan-ventas-completa · Las series que, como las de compras, tienen **un solo asignador**:
- * compras, órdenes de compra, cotizaciones (`QUOTE`, `COT-`) y pedidos de cliente (`ORDER`, `PED-`).
+ * compras, órdenes de compra, cotizaciones (`QUOTE`, `COT-`), pedidos de cliente (`ORDER`, `PED-`) y
+ * remisiones (`DELIVERY`, `REM-`, V5).
  * La web folia la GLOBAL; cada computadora, la de su caja con `{serie}` en el formato. Una serie por
  * sucursal la tomarían a la vez la web y las cajas de esa sucursal.
  */
-export const TIPOS_DE_SERIE_DE_UN_ASIGNADOR = [...TIPOS_DE_SERIE_DE_COMPRAS, 'QUOTE', 'ORDER'] as const satisfies readonly DocumentType[];
+export const TIPOS_DE_SERIE_DE_UN_ASIGNADOR = [...TIPOS_DE_SERIE_DE_COMPRAS, 'QUOTE', 'ORDER', 'DELIVERY'] as const satisfies readonly DocumentType[];
 
 export function esSerieDeUnAsignador(t: string): boolean {
     return (TIPOS_DE_SERIE_DE_UN_ASIGNADOR as readonly string[]).includes(t);
