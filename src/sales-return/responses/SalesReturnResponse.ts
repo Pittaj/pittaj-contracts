@@ -32,6 +32,8 @@ export interface SalesReturnLineResponse {
     readonly lineTotal: number;
     /** true = la línea reingresa a inventario (movimiento IN/RETURN). */
     readonly restock: boolean;
+    /** V7 · El renglón de la remisión que se devolvió (solo en las devoluciones contra remisión). */
+    readonly deliveryLineId?: string | null;
 }
 
 /** DTO de respuesta para consultas/sync de devoluciones. */
@@ -41,6 +43,8 @@ export interface SalesReturnResponse {
     readonly folio: string;
     /** Ticket de venta origen (null = devolución sin ticket ligado). */
     readonly originTicketId: string | null;
+    /** V7 · La remisión contra la que se devolvió (null en las devoluciones de caja). */
+    readonly originDeliveryId?: string | null;
     /** Motivo de la devolución (texto libre). */
     readonly reason: string;
     /** Resolución del importe: CASH | CREDIT_NOTE | TRANSFER. */
