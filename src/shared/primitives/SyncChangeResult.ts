@@ -26,4 +26,9 @@ export interface SyncChangeResult {
   readonly status: SyncChangeStatus;
   /** Para diagnóstico. **No se parsea**: quien decide es `status`. */
   readonly message?: string;
+  /**
+   * F2.7 de paridad · En un `conflict`, la versión que tiene la nube. Con ella el escritorio puede
+   * «volver a aplicar» su cambio encima de lo que hay, en vez de mandar una versión más vieja.
+   */
+  readonly serverVersion?: number;
 }
