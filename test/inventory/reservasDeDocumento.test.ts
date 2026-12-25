@@ -21,7 +21,7 @@ describe('qué hace cada estado', () => {
         expect([accionDeApartado('OPEN'), accionDeApartado('COMPLETED'), accionDeApartado('CANCELLED'), accionDeApartado('EXPIRED')]).toEqual(['RESERVE', 'FULFILL', 'RELEASE', 'RELEASE']);
         expect([accionDeTraspaso('DRAFT'), accionDeTraspaso('SENT'), accionDeTraspaso('RECEIVED'), accionDeTraspaso('CANCELLED')]).toEqual(['RESERVE', 'FULFILL', 'FULFILL', 'RELEASE']);
         expect(['QUOTED', 'CONFIRMED', 'PARTIALLY_FULFILLED', 'FULFILLED', 'CLOSED', 'CANCELLED'].map(accionDePedido))
-            .toEqual(['RELEASE', 'RESERVE', 'RESERVE', 'FULFILL', 'RELEASE', 'RELEASE']);
+            .toEqual(['RELEASE', 'RESERVE', 'RESERVE', 'RESERVE', 'RELEASE', 'RELEASE']);
     });
 
     it('la semilla del id', () => {
