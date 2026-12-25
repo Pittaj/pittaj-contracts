@@ -92,7 +92,6 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'cobranza/pagos', nombre: 'Pagos Recibidos' },
             { ruta: 'cobranza/antiguedad', nombre: 'Antigüedad de Saldos' },
             { ruta: 'clientes', nombre: 'Clientes' },
-            { ruta: 'clientes/tipos', nombre: 'Tipos de Cliente' },
             { ruta: 'clientes/grupos', nombre: 'Grupos de Cliente' },
             { ruta: 'listas-precios', nombre: 'Listas de Precios' },
             { ruta: 'promociones', nombre: 'Promociones' },

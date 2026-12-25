@@ -1,3 +1,4 @@
+import type { ComercialDelCliente } from '../condicionesComerciales.js';
 /**
  * @fileoverview Response DTO canónico de Customer
  * @module CustomerResponse
@@ -22,6 +23,8 @@ export interface CustomerResponse {
     readonly creditConfig: CustomerCreditConfigPrimitives;
     readonly address: CustomerAddressPrimitives | null;
     readonly notes: string | null;
+    /** V1 · lista de precios, grupo y condición de pago propios del cliente (V-8, V-10). */
+    readonly comercial: ComercialDelCliente;
     readonly tenantId: string;
     readonly createdAt: Date;
     readonly createdBy: string | null;

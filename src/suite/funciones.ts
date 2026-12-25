@@ -104,11 +104,12 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
     },
     {
         id: 'ventas.clasificar',
-        nombre: 'Tipos y grupos de cliente',
+        nombre: 'Grupos de cliente',
         appId: 'ventas',
-        descripcion: 'Clasifica a tus clientes para darles precios o condiciones por grupo.',
+        // V-8: «Tipos de cliente» salió del catálogo (persona física o moral ya está en la ficha).
+        descripcion: 'Agrupa a tus clientes para darles su lista de precios, su plazo y su tope de crédito.',
         teSirveSi: 'tienes mayoristas, distribuidores o clientes frecuentes',
-        modulos: [m('ventas', 'clientes/tipos'), m('ventas', 'clientes/grupos')],
+        modulos: [m('ventas', 'clientes/grupos')],
     },
     {
         id: 'ventas.reportes',
