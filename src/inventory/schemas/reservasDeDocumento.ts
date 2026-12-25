@@ -43,12 +43,13 @@ export function accionDeTraspaso(status: StockTransferStatus): AccionDeReserva {
 }
 
 /**
- * Pedido de cliente: compromete desde que se confirma hasta que sale; borrador y cotización todavía
- * no prometen nada; cancelado o devuelto se suelta.
+ * Pedido de cliente (V2 de plan-ventas-completa): compromete desde que se acepta y mientras falte
+ * surtir —Pedido y Surtido parcial, por lo que FALTA, que la remisión descuenta (V5)—; surtido
+ * todo, sale; una cotización todavía no promete nada; cerrado o cancelado se suelta lo que faltaba.
  */
 export function accionDePedido(status: string): AccionDeReserva {
-    if (status === 'CONFIRMED' || status === 'PREPARING' || status === 'READY') return 'RESERVE';
-    if (status === 'SHIPPED' || status === 'DELIVERED' || status === 'COMPLETED') return 'FULFILL';
+    if (status === 'CONFIRMED' || status === 'PARTIALLY_FULFILLED') return 'RESERVE';
+    if (status === 'FULFILLED') return 'FULFILL';
     return 'RELEASE';
 }
 

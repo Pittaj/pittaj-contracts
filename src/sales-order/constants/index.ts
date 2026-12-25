@@ -24,7 +24,7 @@ export const SALES_ORDER_CONSTANTS = {
     /** Notas de un RENGLON: mas cortas que las del documento */
     MAX_LINE_NOTES_LENGTH: 200,
     MAX_CANCELLATION_REASON_LENGTH: 500,
-    MAX_RETURN_REASON_LENGTH: 500,
+    MAX_CLOSE_REASON_LENGTH: 500,
     MAX_QUANTITY: 99_999,
     MIN_QUANTITY: 0.01,
     MAX_UNIT_PRICE: 999_999_999.99,
@@ -32,4 +32,4 @@ export const SALES_ORDER_CONSTANTS = {
   },
 } as const;
 
-export * from './receivablePolicy.js';
+export * from './pedido.js';

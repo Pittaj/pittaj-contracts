@@ -52,6 +52,18 @@ export function esSerieDeCompras(t: string): boolean {
 }
 
 /**
+ * V2 de plan-ventas-completa · Las series que, como las de compras, tienen **un solo asignador**:
+ * compras, órdenes de compra, cotizaciones (`QUOTE`, `COT-`) y pedidos de cliente (`ORDER`, `PED-`).
+ * La web folia la GLOBAL; cada computadora, la de su caja con `{serie}` en el formato. Una serie por
+ * sucursal la tomarían a la vez la web y las cajas de esa sucursal.
+ */
+export const TIPOS_DE_SERIE_DE_UN_ASIGNADOR = [...TIPOS_DE_SERIE_DE_COMPRAS, 'QUOTE', 'ORDER'] as const satisfies readonly DocumentType[];
+
+export function esSerieDeUnAsignador(t: string): boolean {
+    return (TIPOS_DE_SERIE_DE_UN_ASIGNADOR as readonly string[]).includes(t);
+}
+
+/**
  * Los comprobantes que timbra el PAC (factura y complemento de pago). Su serie y su folio NO salen
  * de Series y folios: salen de Fiscal › Configuración de emisión (`cfdi.series` / `cfdi.folio`),
  * el único lugar donde se configura lo del SAT. Una serie de estos tipos aquí no la usaría nadie,
@@ -87,7 +99,7 @@ const ERROR_MESSAGES = {
     FORMAT_TOO_LONG: 'El formato no puede exceder 100 caracteres',
     FORMAT_NEEDS_FOLIO: 'El formato debe contener el placeholder {folio}',
     START_FOLIO_MIN: 'El folio inicial debe ser 0 o mayor',
-    SCOPE_DE_COMPRAS: 'Las compras y las órdenes de compra llevan una serie para toda la web o una por caja, no por sucursal',
+    SCOPE_DE_COMPRAS: 'Las compras, las órdenes de compra, las cotizaciones y los pedidos llevan una serie para toda la web o una por caja, no por sucursal',
     FORMATO_DE_CAJA_DE_COMPRAS: 'La serie de una caja tiene que llevar {serie} en el formato: es lo que impide que dos cajas emitan el mismo folio',
 } as const;
 
@@ -130,11 +142,11 @@ export const createDocumentSeriesSchema = z
         startFolio: z.number().int().min(0, { message: ERROR_MESSAGES.START_FOLIO_MIN }).optional().default(0),
     })
     .strict()
-    .refine((v) => !esSerieDeCompras(v.docType) || v.scope !== 'BY_BRANCH', {
+    .refine((v) => !esSerieDeUnAsignador(v.docType) || v.scope !== 'BY_BRANCH', {
         message: ERROR_MESSAGES.SCOPE_DE_COMPRAS,
         path: ['scope'],
     })
-    .refine((v) => !esSerieDeCompras(v.docType) || v.scope !== 'BY_REGISTER' || v.format.includes('{serie}'), {
+    .refine((v) => !esSerieDeUnAsignador(v.docType) || v.scope !== 'BY_REGISTER' || v.format.includes('{serie}'), {
         message: ERROR_MESSAGES.FORMATO_DE_CAJA_DE_COMPRAS,
         path: ['format'],
     });

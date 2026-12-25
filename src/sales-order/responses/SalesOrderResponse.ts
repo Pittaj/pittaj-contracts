@@ -10,6 +10,7 @@
 import type { SalesOrderLinePrimitives } from '../primitives/index.js';
 import type { SalesOrderPaymentPrimitives } from '../primitives/index.js';
 import type { DeliveryAddressPrimitives } from '../primitives/index.js';
+import type { SalesOrderStatus } from '../constants/pedido.js';
 
 /**
  * Response DTO para orden de venta individual.
@@ -20,7 +21,7 @@ import type { DeliveryAddressPrimitives } from '../primitives/index.js';
 export interface SalesOrderResponse {
   readonly id: string;
   readonly orderNumber: string;
-  readonly status: string;
+  readonly status: SalesOrderStatus;
   readonly customerId: string;
   readonly locationId: string;
   readonly userId: string;
@@ -50,25 +51,16 @@ export interface SalesOrderResponse {
   readonly estimatedDeliveryDate: Date | null;
   readonly notes: string | null;
   readonly cancellationReason: string | null;
-  readonly returnReason: string | null;
+  /** V2: por qué se cerró sin surtir todo. */
+  readonly closeReason: string | null;
+  /** V2: el folio que tuvo como cotización (`COT-…`); null si nació directo como pedido. */
+  readonly quoteNumber: string | null;
+  /** V2: vigencia de la cotización, `AAAA-MM-DD`. */
+  readonly validUntil: string | null;
   readonly quotedAt: Date | null;
   readonly confirmedAt: Date | null;
-  readonly preparingAt: Date | null;
-  readonly readyAt: Date | null;
-  readonly shippedAt: Date | null;
-  readonly deliveredAt: Date | null;
-  readonly completedAt: Date | null;
+  readonly closedAt: Date | null;
   readonly cancelledAt: Date | null;
-  readonly returnedAt: Date | null;
-
-  /**
-   * Desde cuándo este pedido es DEUDA. `null` = todavía no lo es.
-   *
-   * Lo sella el pedido cuando ocurre el hecho que manda según el ajuste del tenant (al confirmar o
-   * al entregar). **Cuentas por cobrar lee este sello, no el ajuste** — ver
-   * `SALES_ORDER_RECEIVABLE_POLICY_KEY` para el porqué.
-   */
-  readonly receivableFrom: Date | null;
 
   readonly tenantId: string;
   readonly createdAt: Date;

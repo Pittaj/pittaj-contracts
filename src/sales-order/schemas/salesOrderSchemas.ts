@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { SALES_ORDER_CONSTANTS } from '../constants/index.js';
+import { SALES_ORDER_CONSTANTS, SALES_ORDER_STATUSES } from '../constants/index.js';
 
 
 const { LIMITS } = SALES_ORDER_CONSTANTS;
@@ -47,7 +47,16 @@ const deliveryAddressSchema = z.object({
 /** POST /api/sales-orders — Crear orden de venta. */
 export const createSalesOrderSchema = z.object({
   id: z.string().uuid(),
-  orderNumber: z.string().min(1).max(50),
+  /**
+   * V2: el folio lo pone quien asigna la serie (ADR-018). La web lo omite y la nube lo toma de la
+   * serie `QUOTE` u `ORDER` (o `COT-#####`/`PED-#####`); el escritorio lo manda ya foliado con la
+   * serie de su caja.
+   */
+  orderNumber: z.string().min(1).max(50).optional(),
+  /** V-1: nace como cotización (por omisión) o directo como pedido, sin cotizar. */
+  comoCotizacion: z.boolean().optional(),
+  /** Vigencia de la cotización, `AAAA-MM-DD`. Por omisión, 15 días. */
+  validUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   customerId: z.string().min(1).max(36),
   locationId: z.string().uuid(),
   assignedTo: z.string().uuid().nullable().optional(),
@@ -105,47 +114,40 @@ export const addPaymentSchema = z.object({
   version: z.number().int().min(0),
 });
 
-/** POST /api/sales-orders/:id/quote — Cotizar orden. */
-export const quoteOrderSchema = z.object({
-  version: z.number().int().min(0),
-});
 
 /** POST /api/sales-orders/:id/confirm — Confirmar orden. */
 export const confirmOrderSchema = z.object({
   version: z.number().int().min(0),
+  /** El folio de pedido, si lo trae quien lo aceptó sin internet. La web lo omite. */
+  orderNumber: z.string().min(1).max(50).optional(),
 });
 
-/** POST /api/sales-orders/:id/advance — Avanzar estado de fulfillment. */
-export const advanceStatusSchema = z.object({
-  targetStatus: z.enum(['PREPARING', 'READY', 'SHIPPED', 'DELIVERED']),
-  version: z.number().int().min(0),
-});
 
-/** POST /api/sales-orders/:id/complete — Completar orden. */
-export const completeOrderSchema = z.object({
-  version: z.number().int().min(0),
-});
 
 /** POST /api/sales-orders/:id/cancel — Cancelar orden. */
+/** POST /api/sales-orders/:id/close — Cerrar: no se surte más; lo que faltaba se suelta. */
+export const closeOrderSchema = z.object({
+  reason: z.string().max(LIMITS.MAX_CLOSE_REASON_LENGTH).optional(),
+  version: z.number().int().min(0),
+});
+
+/** PATCH /api/sales-orders/:id/validity — Cambiar la vigencia de la cotización. */
+export const updateValiditySchema = z.object({
+  validUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  version: z.number().int().min(0),
+});
+
 export const cancelOrderSchema = z.object({
   reason: z.string().max(500).optional(),
   version: z.number().int().min(0),
 });
 
-/** POST /api/sales-orders/:id/return — Devolver orden. */
-export const returnOrderSchema = z.object({
-  reason: z.string().min(1).max(500),
-  version: z.number().int().min(0),
-});
 
 // ============================================================
 // QUERIES
 // ============================================================
 
-const salesOrderStatusEnum = z.enum([
-  'DRAFT', 'QUOTED', 'CONFIRMED', 'PREPARING', 'READY',
-  'SHIPPED', 'DELIVERED', 'COMPLETED', 'CANCELLED', 'RETURNED',
-]);
+const salesOrderStatusEnum = z.enum(SALES_ORDER_STATUSES);
 const salesOrderSortFieldEnum = z.enum([
   'createdAt', 'totalAmount', 'orderNumber', 'status', 'estimatedDeliveryDate', 'pendingOnOrder',
 ]);
