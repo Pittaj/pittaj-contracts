@@ -30,6 +30,17 @@ export const syncChangeSchema = z.object({
     data: z.record(z.unknown()).optional(),
     /** Versión de la entidad (OCC) */
     version: z.number().int(),
+    /**
+     * F2.7 de paridad · la versión de la nube **sobre la que se hizo** el cambio: la que tenía la
+     * entidad en el dispositivo antes de su primera edición sin subir (0 si nació ahí).
+     *
+     * Con ella la nube distingue «nadie más lo tocó» (su versión sigue siendo esta) de «alguien lo
+     * cambió mientras tanto» (ya va en otra), y contesta `conflict` en vez de pisar. `version` sola
+     * no basta: una edición en la web y una sin internet en la caja llegan al MISMO número.
+     *
+     * Opcional por compatibilidad: un escritorio que no la manda se aplica como siempre.
+     */
+    baseVersion: z.number().int().min(0).optional(),
     /** Timestamp del cambio en el dispositivo */
     localTimestamp: z.coerce.date(),
     /** ID del dispositivo que originó el cambio */
