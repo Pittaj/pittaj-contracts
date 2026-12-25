@@ -15,6 +15,10 @@ export interface AntiguedadDeClienteResponse {
     readonly mas90: number;
     readonly total: number;
     readonly documentos: number;
+    /** S1 · Lo que tiene a favor (no entra en los tramos: no es deuda). */
+    readonly aFavor?: number;
+    /** S1 · `total − aFavor`: lo que de verdad debe. */
+    readonly neto?: number;
 }
 
 export interface GetAntiguedadDeClientesResponse {
