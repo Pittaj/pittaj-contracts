@@ -107,3 +107,41 @@ export function remisionEntraEnLaVista(vista: VistaDeRemisiones, r: Pick<SalesDe
         case 'todas': return true;
     }
 }
+
+// ─── V6 · Facturar remisiones ───────────────────────────────────────────────
+
+/**
+ * V-5 de plan-ventas-completa · Facturar una o varias remisiones: la factura es la venta sin caja que
+ * ya existe (`direct_sales`), con los renglones de lo que salió. La deuda pasa de la remisión a la
+ * factura, no se suma: la remisión facturada lleva `directSaleId` y deja de deberse.
+ *
+ * Se emite en la nube desde las dos puntas, como toda venta sin caja (folio, póliza y CFDI son de la
+ * nube). `id` es la identidad en origen: el reintento devuelve la misma factura.
+ */
+export const facturarRemisionesSchema = z.object({
+    id: z.string().uuid().optional(),
+    deliveryIds: z.array(z.string().uuid()).min(1, 'Elige al menos una remisión').max(100),
+    /** Fecha de la factura, civil. Sin ella, hoy en la zona de la sucursal. */
+    issueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    reference: z.string().trim().max(100).nullish(),
+    notes: z.string().max(2000).nullish(),
+});
+export type FacturarRemisionesInput = z.infer<typeof facturarRemisionesSchema>;
+
+/**
+ * Por qué estas remisiones no se pueden facturar juntas, o `null` si sí. Una factura es de un
+ * cliente y de una sucursal (de la sucursal sale la empresa que factura), y solo ampara lo vivo que
+ * todavía no se facturó. Espejo en C#: `FacturaDeRemisiones.Problema`.
+ */
+export function problemaParaFacturar(
+    remisiones: ReadonlyArray<Pick<SalesDeliveryPrimitives, 'deliveryNumber' | 'status' | 'directSaleId' | 'customerId' | 'locationId'>>,
+): string | null {
+    if (remisiones.length === 0) return 'Elige al menos una remisión.';
+    const muerta = remisiones.find((r) => r.status !== 'ACTIVE');
+    if (muerta) return `La remisión ${muerta.deliveryNumber} está cancelada.`;
+    const facturada = remisiones.find((r) => r.directSaleId);
+    if (facturada) return `La remisión ${facturada.deliveryNumber} ya está facturada.`;
+    if (new Set(remisiones.map((r) => r.customerId)).size > 1) return 'Una factura es de un solo cliente: las remisiones son de clientes distintos.';
+    if (new Set(remisiones.map((r) => r.locationId)).size > 1) return 'Una factura es de una sola sucursal: las remisiones salieron de sucursales distintas.';
+    return null;
+}

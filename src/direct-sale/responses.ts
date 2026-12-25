@@ -74,6 +74,8 @@ export interface DirectSaleResponse {
     /** `YYYY-MM-DD`: la fecha contable y de la que sale la antigüedad. */
     readonly issueDate: string;
     readonly dueDate: string | null;
+    /** V6 de plan-ventas-completa · El pedido del que nace la factura, si nace de remisiones. */
+    readonly salesOrderId?: string | null;
     readonly reference: string | null;
     readonly notes: string | null;
     readonly subtotal: number;
