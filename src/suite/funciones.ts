@@ -98,9 +98,16 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
         id: 'ventas.cotizaciones',
         nombre: 'Cotizaciones y pedidos',
         appId: 'ventas',
-        descripcion: 'Cotiza, convierte en pedido y entrega con remisión antes de facturar.',
+        descripcion: 'Cotiza, convierte en pedido y entrega con remisión antes de facturar. Con sus reportes: lo remitido sin facturar y los pedidos por surtir.',
         teSirveSi: 'vendes por encargo o a empresas',
-        modulos: [m('ventas', 'cotizaciones'), m('ventas', 'pedidos'), m('ventas', 'remisiones')],
+        modulos: [
+            m('ventas', 'cotizaciones'),
+            m('ventas', 'pedidos'),
+            m('ventas', 'remisiones'),
+            // V8 · Los reportes de lo que está en camino van con la función, no con «Reportes de ventas».
+            m('ventas', 'reportes/remitido-sin-facturar'),
+            m('ventas', 'reportes/pedidos-por-surtir'),
+        ],
     },
     {
         id: 'ventas.clasificar',

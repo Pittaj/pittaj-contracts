@@ -78,8 +78,8 @@ describe('Esencial', () => {
         expect([...Object.values(v.apps), ...Object.values(v.modulos)].every((x) => x === false)).toBe(true);
     });
 
-    it('deja 71 de los 178 módulos a la vista (las órdenes de compra, apagadas: OC-10; tipos de cliente fuera: V-8)', () => {
-        expect(CLAVES_DE_MODULO.length).toBe(178);
+    it('deja 71 de los 180 módulos a la vista (las órdenes de compra, apagadas: OC-10; tipos de cliente fuera: V-8)', () => {
+        expect(CLAVES_DE_MODULO.length).toBe(180);
         expect(visibles(v).length).toBe(71);
     });
 
