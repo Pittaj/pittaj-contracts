@@ -99,7 +99,8 @@ export function armarPortadaDeInventario(
             id: 'negativos',
             gravedad: 'alta',
             texto: `${plural(c.negative, 'producto quedó', 'productos quedaron')} en negativo: se vendió o se sacó más de lo que había.`,
-            accion: { texto: 'Revisarlos', ruta: 'alertas' },
+            // F2.4 · El negativo se reconcilia contando: lleva a Existencias ya filtrada, con «Contar estos».
+            accion: { texto: 'Contarlos', ruta: 'existencias/negativos' },
         });
     }
     if (c.expiringSoon > 0) {
