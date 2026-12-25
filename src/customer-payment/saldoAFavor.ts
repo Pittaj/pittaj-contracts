@@ -37,3 +37,20 @@ export function separarSaldos(saldos: readonly number[]): { readonly debe: numbe
     aFavor = redondear(aFavor);
     return { debe, aFavor, neto: redondear(debe - aFavor) };
 }
+
+/**
+ * S2 · El cobro que **usa** el saldo a favor: forma de pago COMPENSATION (c_FormaPago 17 del SAT).
+ *
+ * Es un cobro como cualquiera —se aplica a la factura o remisión que se quiere bajar y su complemento
+ * de pago sale con forma 17—, pero no entra dinero: su póliza es Clientes contra Clientes, no toca la
+ * caja ni el banco, y no pasa de lo que el cliente tiene a favor. Lo que usa se come sus documentos a
+ * favor de lo más viejo a lo más nuevo (se deriva al leer, §4).
+ */
+export const COMPENSATION_PAYMENT_TYPE = 'COMPENSATION';
+
+/** c_FormaPago del SAT para la compensación. */
+export const FORMA_SAT_COMPENSACION = '17';
+
+/** ¿Es un cobro que usa saldo a favor (no entra dinero)? */
+export const esCompensacion = (paymentMethodType: string | null | undefined): boolean =>
+    (paymentMethodType ?? '').trim().toUpperCase() === COMPENSATION_PAYMENT_TYPE;

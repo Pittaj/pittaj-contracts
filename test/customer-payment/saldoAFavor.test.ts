@@ -12,3 +12,12 @@ describe('separarSaldos (S1)', () => {
         expect(separarSaldos([0.004, -0.004])).toEqual({ debe: 0, aFavor: 0, neto: 0 });
     });
 });
+
+import { esCompensacion } from '../../src/customer-payment/saldoAFavor';
+describe('esCompensacion (S2)', () => {
+    it('reconoce la forma 17 sin importar mayúsculas', () => {
+        expect(esCompensacion('compensation')).toBe(true);
+        expect(esCompensacion('CASH')).toBe(false);
+        expect(esCompensacion(null)).toBe(false);
+    });
+});
