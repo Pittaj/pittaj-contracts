@@ -35,6 +35,10 @@ export interface DebtorResponse {
      * cuando no hay tope: sin límite no se puede exceder nada.
      */
     readonly overLimit: boolean;
+    /** S1 · Lo que tiene a favor en otros documentos (pagó de más o devolvió algo ya pagado). */
+    readonly aFavor?: number;
+    /** S1 · Lo que de verdad debe: `balance − aFavor`. Es el que decide `overLimit`. */
+    readonly neto?: number;
 }
 
 export interface GetDebtorsResponse {
