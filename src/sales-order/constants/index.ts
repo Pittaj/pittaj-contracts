@@ -35,3 +35,4 @@ export const SALES_ORDER_CONSTANTS = {
 export * from './pedido.js';
 export * from './remision.js';
 export * from './reportes.js';
+export * from './impreso.js';

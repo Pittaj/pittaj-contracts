@@ -61,5 +61,10 @@ export interface ListaDePedidosResponse {
 export const emailSalesOrderSchema = z.object({
     to: z.string().trim().email('Escribe un correo válido'),
     mensaje: z.string().trim().max(1000).nullable().optional(),
+    /**
+     * V8 · El PDF de la cotización o del pedido, en base64, armado por la punta que lo manda
+     * (`armarDocumentoDeVentaImpreso`). La nube no genera PDF: si no viene, el correo sale sin él.
+     */
+    pdf: z.string().max(4_000_000, 'El PDF es demasiado grande para mandarlo por correo').regex(/^[A-Za-z0-9+/=]+$/, 'El PDF no viene en base64').optional(),
 });
 export type EmailSalesOrderInput = z.infer<typeof emailSalesOrderSchema>;
