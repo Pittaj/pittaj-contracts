@@ -103,6 +103,12 @@ export interface VentasPorPeriodoCrudo {
     readonly porDia: readonly { dia: Dia; tickets: number; total: number }[];
     readonly porMetodo: readonly { metodo: string; pagos: number; total: number }[];
     readonly porSucursal: readonly { sucursal: string | null; tickets: number; total: number }[];
+    /**
+     * Por tasa de impuesto, de los renglones: `tasa` en fracción (0.16), `base` = subtotal − descuento y
+     * `impuesto` lo trasladado. Es la regla de «Por impuesto» del escritorio (`GetSalesReportHandler`).
+     * Opcional para no romper a quien arme el crudo sin ella.
+     */
+    readonly porImpuesto?: readonly { tasa: number; base: number; impuesto: number }[];
 }
 
 export interface VentasPorPeriodo {
@@ -116,6 +122,25 @@ export interface VentasPorPeriodo {
     readonly porDia: readonly { dia: Dia; tickets: number; total: number }[];
     readonly porMetodo: readonly { metodo: string; pagos: number; total: number }[];
     readonly porSucursal: readonly { sucursal: string; tickets: number; total: number }[];
+    /** Por tasa, de menor a mayor: `tasa` en por ciento (16), a dos decimales, como el escritorio. */
+    readonly porImpuesto: readonly { tasa: number; base: number; impuesto: number }[];
+}
+
+/** Junta los renglones por tasa en por ciento (0.16 y 0.1600001 son la misma: 16). */
+export function agruparPorImpuesto(
+    filas: readonly { tasa: number; base: number; impuesto: number }[],
+): { tasa: number; base: number; impuesto: number }[] {
+    const por = new Map<number, { base: number; impuesto: number }>();
+    for (const f of filas) {
+        const tasa = Math.round(f.tasa * 100 * 100) / 100;
+        const a = por.get(tasa) ?? { base: 0, impuesto: 0 };
+        a.base += f.base;
+        a.impuesto += f.impuesto;
+        por.set(tasa, a);
+    }
+    return [...por.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([tasa, a]) => ({ tasa, base: dinero(a.base), impuesto: dinero(a.impuesto) }));
 }
 
 export function armarVentasPorPeriodo(c: VentasPorPeriodoCrudo): VentasPorPeriodo {
@@ -135,6 +160,7 @@ export function armarVentasPorPeriodo(c: VentasPorPeriodoCrudo): VentasPorPeriod
         porSucursal: [...c.porSucursal]
             .sort((a, b) => b.total - a.total)
             .map((s) => ({ sucursal: s.sucursal?.trim() || '—', tickets: s.tickets, total: dinero(s.total) })),
+        porImpuesto: agruparPorImpuesto(c.porImpuesto ?? []),
     };
 }
 

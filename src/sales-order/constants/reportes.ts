@@ -9,6 +9,7 @@
  * La regla vive aquí para que la nube y el escritorio (`ReportesDePedidos.cs`) den lo mismo.
  */
 
+/** Los días por omisión; la cuenta los cambia en `sales.deliveries.staleAfterDays` (tanda B). */
 export const DIAS_DE_RETRASO_DE_REMISION = 30;
 
 export interface RemisionParaReporte {
@@ -33,7 +34,7 @@ export interface RemitidoSinFacturar {
     readonly filas: readonly FilaDeRemitidoSinFacturar[];
     readonly remisiones: number;
     readonly importe: number;
-    /** Remisiones con más de 30 días sin factura. */
+    /** Remisiones con más de `diasDeVieja` días sin factura. */
     readonly viejas: number;
 }
 
@@ -46,6 +47,7 @@ export function armarRemitidoSinFacturar(
     remisiones: readonly RemisionParaReporte[],
     nombreDe: (customerId: string) => string,
     ahora: Date = new Date(),
+    diasDeVieja: number = DIAS_DE_RETRASO_DE_REMISION,
 ): RemitidoSinFacturar {
     const por = new Map<string, { remisiones: number; importe: number; masVieja: string }>();
     let viejas = 0;
@@ -56,7 +58,7 @@ export function armarRemitidoSinFacturar(
         f.importe = r2(f.importe + importe);
         if (r.deliveredAt < f.masVieja) f.masVieja = r.deliveredAt;
         por.set(r.customerId, f);
-        if ((ahora.getTime() - new Date(r.deliveredAt).getTime()) / DIA > DIAS_DE_RETRASO_DE_REMISION) viejas += 1;
+        if ((ahora.getTime() - new Date(r.deliveredAt).getTime()) / DIA > diasDeVieja) viejas += 1;
     }
     const filas = [...por.entries()]
         .map(([customerId, f]) => ({

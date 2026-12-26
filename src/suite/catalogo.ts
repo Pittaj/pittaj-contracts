@@ -133,7 +133,6 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'reportes/exactitud-conteos', nombre: 'Exactitud de Conteos' },
             { ruta: 'reportes/caducidades', nombre: 'Caducidades' },
             { ruta: 'reportes/contra-libro', nombre: 'Inventario contra libro' },
-            { ruta: 'configuracion/costeo', nombre: 'Método de Costeo' },
             { ruta: 'configuracion/niveles-stock', nombre: 'Stock Mín/Máx' },
             { ruta: 'configuracion/alertas', nombre: 'Alertas' },
             { ruta: 'configuracion/general', nombre: 'General' },
@@ -238,6 +237,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'motor', nombre: 'Correr el motor' },
             { ruta: 'excepciones', nombre: 'Sin contabilizar' },
             { ruta: 'cuentas-del-motor', nombre: 'Cuentas del motor' },
+            { ruta: 'configuracion/general', nombre: 'General' },
         ],
     },
     {
@@ -254,6 +254,7 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'emitidos-externos', nombre: 'Importar facturas de otro sistema' },
             { ruta: 'configuracion', nombre: 'Emisión y sellos' },
             { ruta: 'efirma', nombre: 'e.firma' },
+            { ruta: 'configuracion/general', nombre: 'General' },
         ],
     },
     {
@@ -284,7 +285,6 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'mi-suscripcion', nombre: 'Mi suscripción' },
             { ruta: 'operaciones', nombre: 'Operaciones del mes' },
             { ruta: 'planes', nombre: 'Planes' },
-            { ruta: 'historial-facturacion', nombre: 'Historial' },
         ],
     },
 ];
