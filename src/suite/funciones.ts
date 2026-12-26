@@ -168,7 +168,7 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
         id: 'inventario.avanzado',
         nombre: 'Reportes avanzados',
         appId: 'inventario',
-        descripcion: 'Rotación y ABC, merma, existencias a una fecha y 5 reportes más; método de costeo y unidades de medida.',
+        descripcion: 'Rotación y ABC, merma, existencias a una fecha y 5 reportes más; unidades de medida.',
         teSirveSi: 'quieres medir rotación, merma o exactitud, o vendes por kilo o por caja',
         modulos: [
             ...[
@@ -180,7 +180,6 @@ export const FUNCIONES_DE_LA_SUITE: readonly FuncionDeLaSuite[] = [
                 'reportes/rotacion-abc',
                 'reportes/exactitud-conteos',
                 'reportes/contra-libro',
-                'configuracion/costeo',
                 'unidades',
             ].map((r) => m('inventario', r)),
         ],

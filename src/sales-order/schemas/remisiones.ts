@@ -86,7 +86,7 @@ export interface CifrasDeRemisiones {
     /** Remisiones vivas sin factura: lo que el cliente debe por lo entregado (V-4). */
     readonly porFacturar: number;
     readonly importePorFacturar: number;
-    /** De esas, las de hace más de 30 días: entregado hace un mes y sin factura. */
+    /** De esas, las de hace más de `diasDeVieja` días sin factura (30 por omisión; `sales.deliveries.staleAfterDays`). */
     readonly viejasSinFacturar: number;
 }
 

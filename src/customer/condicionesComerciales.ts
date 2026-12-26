@@ -165,6 +165,8 @@ export function condicionesDelCliente(
     },
     grupo: Pick<GrupoDeCliente, 'priceListId' | 'paymentTermId' | 'topeDeCredito' | 'activo'> | null,
     condiciones: ReadonlyArray<Pick<CondicionDePago, 'id' | 'dias'>> = [],
+    /** Tanda B · La condición general de la cuenta (`sales.customers.defaultPaymentTermId`). */
+    condicionGeneral: string | null = null,
 ): CondicionesDelCliente {
     const c = cliente.comercial ?? COMERCIAL_VACIO;
     const g = grupo?.activo ? grupo : null;
@@ -172,7 +174,7 @@ export function condicionesDelCliente(
     const [priceListId, origenLista]: [string | null, OrigenComercial] =
         c.priceListId ? [c.priceListId, 'cliente'] : g?.priceListId ? [g.priceListId, 'grupo'] : [null, 'general'];
     const [paymentTermId, origenCondicion]: [string | null, OrigenComercial] =
-        c.paymentTermId ? [c.paymentTermId, 'cliente'] : g?.paymentTermId ? [g.paymentTermId, 'grupo'] : [null, 'general'];
+        c.paymentTermId ? [c.paymentTermId, 'cliente'] : g?.paymentTermId ? [g.paymentTermId, 'grupo'] : [condicionGeneral, 'general'];
 
     const condicion = paymentTermId ? condiciones.find((x) => x.id === paymentTermId) : undefined;
     const diasDeCredito = condicion ? condicion.dias : (cliente.creditConfig?.creditDays ?? 0);
