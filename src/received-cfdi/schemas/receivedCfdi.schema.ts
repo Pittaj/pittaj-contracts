@@ -94,3 +94,14 @@ export const asignarCfdisSchema = z
     });
 
 export type AsignarCfdisInput = z.infer<typeof asignarCfdisSchema>;
+
+/**
+ * POST /api/received-cfdis/:id/descartar — el comprobante que no toca capturar sale de la bandeja
+ * y queda en «Descartados». No se borra: `POST /:id/devolver` lo regresa. Mismo límite que el
+ * escritorio (`ReceivedCfdi.Ignore`): un motivo opcional de hasta 500 caracteres.
+ */
+export const descartarCfdiSchema = z.object({
+    reason: z.string().trim().max(500).nullable().optional(),
+});
+
+export type DescartarCfdiInput = z.infer<typeof descartarCfdiSchema>;
