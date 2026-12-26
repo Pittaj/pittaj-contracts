@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
     armarVentasPorCajaYCajero,
     armarVentasPorCliente,
+    agruparPorImpuesto,
     armarVentasPorPeriodo,
     armarVentasPorProducto,
     diasDelReporte,
@@ -73,6 +74,26 @@ describe('armarVentasPorPeriodo', () => {
         });
         expect(r.actual.ticketPromedio).toBe(0);
         expect(r.variacion).toBe(-100);
+    });
+});
+
+describe('agruparPorImpuesto', () => {
+    it('junta por tasa en por ciento, de menor a mayor, como el escritorio', () => {
+        const r = agruparPorImpuesto([
+            { tasa: 0.16, base: 100, impuesto: 16 },
+            { tasa: 0, base: 50, impuesto: 0 },
+            { tasa: 0.1600001, base: 200.004, impuesto: 32.001 },
+            { tasa: 0.08, base: 10, impuesto: 0.8 },
+        ]);
+        expect(r).toEqual([
+            { tasa: 0, base: 50, impuesto: 0 },
+            { tasa: 8, base: 10, impuesto: 0.8 },
+            { tasa: 16, base: 300, impuesto: 48 },
+        ]);
+    });
+
+    it('sin renglones, vacío', () => {
+        expect(agruparPorImpuesto([])).toEqual([]);
     });
 });
 
