@@ -10,7 +10,7 @@
  *
  * ── Ubicaciones dentro de la bodega (pasillo, anaquel, nivel) ──
  *
- * **Todavía no.** Queda documentado como F-futura en `historico/2026-09-inventario-completo.md` (docs):
+ * **Todavía no.** Queda documentado como F-futura en `H-014` (inventario completo) (docs):
  * `usesBins` existe para que el día que se active no haya que cambiar la forma de la bodega, pero
  * hoy el servidor solo acepta `false`.
  */

@@ -1,5 +1,5 @@
 /**
- * @fileoverview (2.99.0) Tanda 3 de historico/2026-11-efectivo: seguimiento del efectivo, corte con hora y acotado por sucursal.
+ * @fileoverview (2.99.0) Tanda 3 de H-021 (efectivo): seguimiento del efectivo, corte con hora y acotado por sucursal.
  *
  * **Seguimiento.** De dónde vino y a dónde fue cada parte de un corte, una recolección o un depósito, y qué falta por
  * ubicar. No se guarda ninguna liga: se deriva de los movimientos de Bancos siguiendo el efectivo **primero lo más

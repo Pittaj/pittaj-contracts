@@ -12,7 +12,7 @@
  * - **La línea por omisión es opcional**: vacía, el gasto toma la del proveedor o la de
  *   la sucursal (plan, F6.2).
  *
- * Plan: docs `historico/2026-10-empresas-y-lineas.md` (F6.1). Contrato de las dos
+ * Plan: docs `H-016` (empresas y líneas de negocio) (F6.1). Contrato de las dos
  * plataformas; id generado en origen.
  *
  * @module Contracts/ExpenseConcept

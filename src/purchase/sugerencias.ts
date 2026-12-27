@@ -8,7 +8,7 @@
  * emisores ponen la genérica `01010101`: por eso la descripción es el respaldo, y lo que el
  * proveedor ya aprendió (F6.3) gana siempre a esto.
  *
- * Son sugerencias: ninguna decide sola. Plan: docs `historico/2026-12-gastos-que-guian.md`.
+ * Son sugerencias: ninguna decide sola. Plan: docs `H-024` (gastos que guían).
  * Gemelo en el escritorio: `Pittaj.Domain/Purchasing/Sugerencias.cs`, con los mismos vectores.
  */
 

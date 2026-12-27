@@ -7,7 +7,7 @@
  * (B2) lo concilia contra el depósito. Un PPD queda por cobrar hasta su complemento o su depósito.
  * Cada CFDI entra una sola vez: volver a subirlo responde `YA_ESTABA`.
  *
- * Plan: docs `planes/despachos-y-solo-libros.md` (D1).
+ * Plan: docs `P-008` (despachos y solo libros) (D1).
  */
 import { z } from 'zod';
 

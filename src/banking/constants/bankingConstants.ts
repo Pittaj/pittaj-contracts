@@ -53,7 +53,7 @@ export const BANKING_CONSTANTS = {
   ACCOUNT_KINDS: ['BANK', 'CASH', 'CREDIT_CARD', 'PSP', 'TRANSIT', 'LOAN'] as const,
 
   /**
-   * Qué lugar de efectivo es una cuenta `CASH` (E1 de historico/2026-11-efectivo).
+   * Qué lugar de efectivo es una cuenta `CASH` (E1 de H-021 (efectivo)).
    *
    * - `GENERAL`: efectivo sin más (lo que había antes del 2026-11-15).
    * - `SAFE`: la caja fuerte de una sucursal. Una por sucursal; la crea el sistema.
@@ -101,7 +101,7 @@ export const BANKING_CONSTANTS = {
      */
     'PSP_SETTLEMENT',
     /**
-     * E2 de historico/2026-11-efectivo · La otra pata de un movimiento del cajón: el retiro que entra a la caja
+     * E2 de H-021 (efectivo) · La otra pata de un movimiento del cajón: el retiro que entra a la caja
      * fuerte, la entrega del corte, el cambio que sale de ella. El id de origen es el del movimiento
      * de caja (o el del cierre, en la entrega). **No postea**: la póliza la hace el movimiento de
      * caja o el corte, y postear las dos patas metería el mismo peso dos veces.
@@ -148,7 +148,7 @@ export const BANKING_CONSTANTS = {
     'EXACT_REFERENCE',
     'AMOUNT_AND_DATE',
     'CASH_CLOSURE',
-    /** E3 de historico/2026-11-efectivo: el depósito de efectivo que alguien llevó al banco (un traspaso DEPOSIT). */
+    /** E3 de H-021 (efectivo): el depósito de efectivo que alguien llevó al banco (un traspaso DEPOSIT). */
     'CASH_DEPOSIT',
     'TPV_SETTLEMENT',
     'RULE',
@@ -531,7 +531,7 @@ export const BANKING_SYSTEM_CATEGORIES: readonly SystemCategoryDef[] = [
   { code: 'SUELDO_SOCIO', name: 'Sueldo del socio', flow: 'OUT', ledgerAccountCode: '601-01' },
 
   /**
-   * E3 de historico/2026-11-efectivo: la diferencia de un depósito de efectivo que paga quien lo llevó. Se crea
+   * E3 de H-021 (efectivo): la diferencia de un depósito de efectivo que paga quien lo llevó. Se crea
    * al conciliar el depósito; 113-01 es lo que esa persona le debe al negocio (o, si el banco
    * recibió de más, lo que el negocio le debe a ella). `BOTH` por eso.
    */
