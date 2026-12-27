@@ -1,7 +1,7 @@
 /**
  * @fileoverview DTO de "Mi Suscripción" para el tenant autenticado.
  *
- * Modelo de negocio vigente (docs `producto/modelo-negocio.md`): se cobra por OPERACIONES al mes,
+ * Modelo de negocio vigente (docs `negocio/modelo-negocio.md`): se cobra por OPERACIONES al mes,
  * con timbres CFDI incluidos por plan, y Mercado Pago cobra el día 3. Sin cajas, sin licencias ni
  * capacidades: todas las apps van en todos los planes (el modelo viejo se retiró en 2.0.0).
  *
@@ -60,7 +60,7 @@ export interface AvailablePlan {
     /** Timbres que se reponen cada mes. */
     readonly monthlyStamps: number;
     /**
-     * Operaciones incluidas al mes (docs `producto/modelo-negocio.md`). null = no mide
+     * Operaciones incluidas al mes (docs `negocio/modelo-negocio.md`). null = no mide
      * operaciones («A la medida»).
      */
     readonly includedOperations: number | null;

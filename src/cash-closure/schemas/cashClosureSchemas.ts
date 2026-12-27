@@ -107,7 +107,7 @@ export const versionBodySchema = z.object({
 
 /**
  * POST /api/cash-closures/:id/approve — Aprobar, capturando opcionalmente el
- * efectivo a depositar (monto en la moneda del cierre). Ver dominio/cash-closure.md.
+ * efectivo a depositar (monto en la moneda del cierre). Ver sistema/caja/corte.md.
  */
 export const approveCashClosureSchema = z.object({
     version: z.number().int().min(1),

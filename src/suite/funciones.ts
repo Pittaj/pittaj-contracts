@@ -13,7 +13,7 @@
  * **Las funciones no se cobran** (FU-13): Pittaj cobra por operación, en todas las apps, sin
  * importar cuántas funciones haya encendidas. Encender o apagar una nunca cambia lo que se paga.
  *
- * Plan: docs `producto/plan-funciones.md`.
+ * Plan: docs `historico/2026-12-funciones.md`.
  */
 import type { Visibilidad } from './schemas/visibilidad.schema.js';
 import { appDeLaSuite, claveDeModulo, type AppId } from './catalogo.js';

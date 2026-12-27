@@ -1,6 +1,6 @@
 /**
  * @fileoverview El backoffice ante un incidente de la e.firma en la nube (docs
- * `arquitectura/respuesta-a-incidentes.md` §3): pausar la descarga y revocar en bloque.
+ * `ingenieria/respuesta-a-incidentes.md` §3): pausar la descarga y revocar en bloque.
  * @module Contracts/SatDownload/Emergencia
  *
  * Rutas bajo `/api/admin/sat`, solo para administradores de plataforma. La pausa es el freno

@@ -1,5 +1,5 @@
 /**
- * El historial de cambios por versión de una entidad (plan-ficha-con-carril, docs): qué campos de
+ * El historial de cambios por versión de una entidad (historico/2026-12-pantallas, docs): qué campos de
  * cada entidad entran, cómo se comparan dos versiones y la forma de la respuesta.
  *
  * Es de todas las entidades del catálogo (2026-12-14, tanda 3). Antes vivía en `product/carril.ts`,
@@ -21,7 +21,7 @@ export type EntidadConHistorial =
     | 'product' | 'customer' | 'supplier' | 'warehouse' | 'category'
     | 'company' | 'location' | 'user' | 'operator' | 'recipe'
     | 'price_list' | 'promotion'
-    // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`, 2026-12-16).
+    // Catálogos chicos (tanda A de `ingenieria/tipos-de-pantalla.md`, 2026-12-16).
     | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series' | 'measure_unit'
     // Tanda B: los catálogos chicos con ficha nueva (2026-12-16).
     | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense'

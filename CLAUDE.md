@@ -7,6 +7,10 @@ un setting renombrado que el otro seguía usando por el nombre viejo.
 ## Feed de cambios — leer antes, publicar después
 
 La documentación vive en el repo `Pittaj/docs` (se publica en docs.pittaj.com).
+Dónde está cada cosa: `estado.md` (cómo vamos y qué sigue), `sistema/<app>/` (cómo funciona cada
+app hoy), `planes/` (lo que falta construir), `ingenieria/` (cómo se trabaja), `negocio/` e
+`historico/` (lo ya decidido). **Quien termina una tanda actualiza `estado.md` y la página de su app
+en `sistema/`.**
 
 **Antes de empezar**, lee `docs/feed/` (últimos días). Es lo que evita el choque.
 
@@ -29,7 +33,7 @@ Este repo lo consumen backend y frontend por `file:`. Tras cambiarlo hay que **r
 consumidor para que vea lo nuevo; si algo "no compila con lo que acabas de exportar", suele ser eso.
 
 **Un contrato es de las dos plataformas, no de una.** Desde el 2026-08-26 manda
-`arquitectura/paridad-de-plataformas.md` (docs): el usuario hace lo mismo esté donde esté, y un
+`ingenieria/paridad-de-plataformas.md` (docs): el usuario hace lo mismo esté donde esté, y un
 tipo que solo sirve a una punta es trabajo a medias. Ninguna de las cuatro excepciones legítimas
 —alta de la e.firma (en la nube solo web; en una computadora solo ese escritorio), periféricos, identidad del dispositivo, operador local— se resuelve con un contrato
 compartido, así que **en la práctica no hay tipo de este repo que sea «solo web» o «solo

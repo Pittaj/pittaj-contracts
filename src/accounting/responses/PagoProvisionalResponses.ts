@@ -6,7 +6,7 @@
  * **Papel de trabajo que revisa tu contador, nunca una declaración.** Se deriva del libro en cada
  * consulta; lo que el libro no sabe (pagos anteriores, coeficiente de utilidad, pérdidas, PTU,
  * deducciones sin pagar) se **captura** y viaja en la consulta: no se guarda. Supuestos S3.1–S3.14
- * en `apps/contabilidad.md` §10.3 (docs), *por revisar con un contador*.
+ * en `sistema/contabilidad/app.md` §10.3 (docs), *por revisar con un contador*.
  *
  * Importes en pesos con dos decimales. Un campo `null` significa «no se pudo calcular», nunca cero.
  */

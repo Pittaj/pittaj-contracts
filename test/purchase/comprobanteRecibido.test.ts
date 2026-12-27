@@ -1,6 +1,6 @@
 /**
  * D1 · Del CFDI recibido a la compra. Cada caso es una celda de la matriz de
- * `producto/plan-comprobantes-que-cuadran.md` (docs). **Los mismos vectores** corren en el
+ * `historico/2026-10-comprobantes-que-cuadran.md` (docs). **Los mismos vectores** corren en el
  * escritorio (`ComprobanteRecibidoTests.cs`): si uno cambia aquí, cambia allá.
  */
 import { describe, expect, it } from 'vitest';

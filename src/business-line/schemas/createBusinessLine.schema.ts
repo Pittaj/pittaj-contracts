@@ -8,7 +8,7 @@
  * tenant: una línea de una sola empresa dejaría a un producto compartido
  * apuntando a una línea ajena en la otra.
  *
- * Plan: docs `producto/plan-empresas-y-lineas-de-negocio.md` (F1). Contrato de
+ * Plan: docs `historico/2026-10-empresas-y-lineas.md` (F1). Contrato de
  * las dos plataformas (web y escritorio); id generado en origen.
  *
  * @module Contracts/BusinessLine

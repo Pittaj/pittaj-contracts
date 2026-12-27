@@ -2,14 +2,14 @@
  * @fileoverview Primitivas de Uso y Cuotas por tenant.
  * @module Contracts/UsageLimit/Primitives
  *
- * Modelo de negocio vigente (2026-09-22, docs `producto/modelo-negocio.md`): se cobra por
+ * Modelo de negocio vigente (2026-09-22, docs `negocio/modelo-negocio.md`): se cobra por
  * OPERACIONES al mes, con timbres CFDI incluidos por plan. No hay topes de usuarios, cajas ni
  * sucursales. Lo que sigue de timbres (default de plataforma y override por tenant) es lo que
  * existe hoy; el plan lo reemplaza por los timbres de cada plan.
  */
 
 /**
- * Tipos de operación que cuentan para el cobro (docs `producto/modelo-negocio.md` §2).
+ * Tipos de operación que cuentan para el cobro (docs `negocio/modelo-negocio.md` §2).
  * Una operación es un documento que el usuario confirma y que mueve dinero o inventario.
  */
 export const OPERATION_KIND = {

@@ -13,7 +13,7 @@
  * GastosRecurrentes.cs` y la nube aplica la de emparejar también en el trigger
  * `trg_emparejar_gasto_recurrente` (migración 0128). Las tres usan el mismo id de periodo.
  *
- * Ver `producto/plan-empresas-y-lineas-de-negocio.md` (F6.5) y la maqueta «Gastos recurrentes».
+ * Ver `historico/2026-10-empresas-y-lineas.md` (F6.5) y la maqueta «Gastos recurrentes».
  */
 
 import { z } from 'zod';

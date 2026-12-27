@@ -4,7 +4,7 @@
  *
  * **Papel de trabajo que revisa tu contador, nunca una declaración.** Es una **vista sobre el
  * mismo motor contable**: nada de esto se guarda, todo se deriva del libro en cada consulta.
- * Supuestos y ley: `apps/contabilidad.md` §10.2 (docs), *por revisar con un contador*.
+ * Supuestos y ley: `sistema/contabilidad/app.md` §10.2 (docs), *por revisar con un contador*.
  *
  * Importes en pesos con dos decimales. De las dos plataformas: el cálculo vive en el servidor.
  */
@@ -88,7 +88,7 @@ export interface ResicoBookResponse {
 
     /**
      * IVA que los clientes retuvieron y se asentó este mes. Cuenta como cobrado en el mes de la
-     * venta y se resta en el del cobro (limitación conocida, `apps/contabilidad.md` §10.2): se
+     * venta y se resta en el del cobro (limitación conocida, `sistema/contabilidad/app.md` §10.2): se
      * enseña para poder ajustarlo a mano.
      */
     readonly vatWithheldInMonth: number;

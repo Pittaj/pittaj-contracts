@@ -7,7 +7,7 @@
  * RFC. Desde F2 vive en `companies` y un documento lo resuelve por su sucursal: sucursal → empresa
  * → perfil fiscal, la misma cadena con la que Contabilidad decide el libro.
  *
- * Plan: docs `producto/plan-empresas-y-lineas-de-negocio.md` § F2. Gemelo en el escritorio:
+ * Plan: docs `historico/2026-10-empresas-y-lineas.md` § F2. Gemelo en el escritorio:
  * `Pittaj.Domain/Organization/PerfilFiscal.cs`.
  */
 import { z } from 'zod';

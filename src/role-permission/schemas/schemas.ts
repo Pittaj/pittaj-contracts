@@ -33,7 +33,7 @@ export const revokePermissionParamSchema = z.object({
 
 /**
  * PUT /api/roles/:roleId/permissions — la lista de permisos del rol en un solo paso (tanda B de
- * `producto/tipos-de-pantalla.md`): lo que se agrega y lo que se quita. Un solo «Guardar» es una
+ * `ingenieria/tipos-de-pantalla.md`): lo que se agrega y lo que se quita. Un solo «Guardar» es una
  * sola versión en el historial del rol, no una por permiso.
  */
 export const guardarPermisosDelRolSchema = z.object({

@@ -15,7 +15,7 @@ export interface BankTransferResponse {
   /** Fecha ISO (YYYY-MM-DD). */
   readonly date: string;
   readonly notes: string | null;
-  /** E3 de plan-efectivo: traspaso, recolección o depósito de efectivo. */
+  /** E3 de historico/2026-11-efectivo: traspaso, recolección o depósito de efectivo. */
   readonly kind: 'TRANSFER' | 'COLLECTION' | 'DEPOSIT' | 'REPLENISHMENT';
   /** Tanda 4: el número de la bolsa sellada y la evidencia del traslado. */
   readonly bagNumber: string | null;

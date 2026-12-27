@@ -1,7 +1,7 @@
 import type { DocumentoEnlazado } from './historial.js';
 
 /**
- * Las cifras del carril de Cliente y Proveedor (tanda 5 de `docs/producto/plan-ficha-con-carril.md`).
+ * Las cifras del carril de Cliente y Proveedor (tanda 5 de `docs/historico/2026-12-pantallas.md`).
  *
  * El carril enseña lo que la franja de la ficha no dice: cómo va **este mes contra el anterior**,
  * qué compra o qué le compramos, y lo que está pendiente (por pagar, por llegar). La deuda y el
@@ -97,7 +97,7 @@ export function cadaCuantosDias(dias: ReadonlyArray<string>): number | null {
 /** Las entidades cuyo carril usa las cifras genéricas. */
 export type EntidadConCifrasGenericas =
     | 'warehouse' | 'category' | 'location' | 'operator' | 'price_list' | 'promotion' | 'recipe'
-    // Catálogos chicos (tanda A de `producto/tipos-de-pantalla.md`). La unidad de medida no: los
+    // Catálogos chicos (tanda A de `ingenieria/tipos-de-pantalla.md`). La unidad de medida no: los
     // productos la guardan como código, no como referencia, y no hay cifra fiable que dar.
     | 'tax' | 'department' | 'expense_concept' | 'business_line' | 'payment_method' | 'document_series'
     | 'bank_account' | 'reconciliation_rule' | 'role' | 'recurring_expense'

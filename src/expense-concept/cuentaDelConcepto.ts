@@ -1,6 +1,6 @@
 /**
  * @fileoverview Qué cuenta toca un concepto según a quién se le pagó, y en qué orden se ofrecen
- * los conceptos (desvío E, docs `producto/plan-gastos-que-guian.md`).
+ * los conceptos (desvío E, docs `historico/2026-12-gastos-que-guian.md`).
  * @module Contracts/ExpenseConcept
  *
  * **El agrupador del SAT depende del proveedor, no solo del gasto.** El Anexo 24 separa la renta

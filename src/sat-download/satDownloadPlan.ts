@@ -2,7 +2,7 @@
  * @fileoverview Qué se le pide al SAT cada día: días abiertos, rangos, reintentos y cobertura.
  * @module Contracts/SatDownload/Plan
  *
- * Decisión del dueño (2026-09-24, `arquitectura/descarga-del-sat-en-la-web.md` §2): la descarga
+ * Decisión del dueño (2026-09-24, `sistema/fiscal/descarga-del-sat-en-la-web.md` §2): la descarga
  * corre sola una vez al día en la nube, y **nada se cae de la ventana aunque el SAT esté caído**.
  *
  * ── Por qué no basta una ventana fija ──

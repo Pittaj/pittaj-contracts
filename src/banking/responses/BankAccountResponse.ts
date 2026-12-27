@@ -35,7 +35,7 @@ export interface BankAccountResponse {
    */
   readonly creditCardCycle: CreditCardCyclePrimitives | null;
   /**
-   * E1 de plan-efectivo · Qué lugar de efectivo es: `GENERAL | SAFE | PETTY | CUSTODY`. `null` si
+   * E1 de historico/2026-11-efectivo · Qué lugar de efectivo es: `GENERAL | SAFE | PETTY | CUSTODY`. `null` si
    * la cuenta no es de efectivo. Opcional para no romper a un cliente viejo.
    */
   readonly cashRole?: string | null;

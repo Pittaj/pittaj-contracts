@@ -1,5 +1,5 @@
 /**
- * @fileoverview «La e.firma en una computadora tuya» (docs `arquitectura/descarga-del-sat-en-la-web.md`
+ * @fileoverview «La e.firma en una computadora tuya» (docs `sistema/fiscal/descarga-del-sat-en-la-web.md`
  * §11, decidido el 2026-10-19): un equipo del cliente toma un RFC y descarga con la e.firma que
  * guarda él, sin que llegue a Pittaj.
  *

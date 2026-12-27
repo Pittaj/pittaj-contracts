@@ -8,7 +8,7 @@ import {
 } from '../../src/banking/lugares/reportesDeEfectivo';
 import { seguimientoDelEfectivo, seguimientoDeUnOrigen, seguimientoDeUnTraspaso } from '../../src/banking/lugares/seguimientoDelEfectivo';
 
-/** Tanda 5 de plan-efectivo. Los mismos casos que `Tanda5EfectivoTests.cs` del escritorio. */
+/** Tanda 5 de historico/2026-11-efectivo. Los mismos casos que `Tanda5EfectivoTests.cs` del escritorio. */
 const lugares: LugarParaReporte[] = [
   { id: 'norte', name: 'Caja fuerte · Norte', cashRole: 'SAFE', openingBalance: 0, openingDate: '2025-01-01', locationId: 'n' },
   { id: 'jose', name: 'En manos de José', cashRole: 'CUSTODY', openingBalance: 0, openingDate: '2025-01-01', locationId: null },
