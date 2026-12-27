@@ -100,7 +100,7 @@ export const createBankAccountSchema = z.object({
 }).superRefine((c, ctx) => revisarEfectivo(c, ctx));
 
 /**
- * Reglas de un lugar de efectivo (E1 de historico/2026-11-efectivo). Compartidas por el alta y la edición.
+ * Reglas de un lugar de efectivo (E1 de H-021 (efectivo)). Compartidas por el alta y la edición.
  * Una caja chica es de una sucursal y tiene fondo fijo; el tope no puede pasar del fondo.
  */
 function revisarEfectivo(
@@ -218,7 +218,7 @@ export const createTransferSchema = z
     date: isoDateSchema,
     notes: z.string().trim().max(LIMITS.MAX_NOTES_LENGTH).nullish(),
     /**
-     * E3 de historico/2026-11-efectivo: qué clase de traspaso es. Una recolección (`COLLECTION`) y un depósito
+     * E3 de H-021 (efectivo): qué clase de traspaso es. Una recolección (`COLLECTION`) y un depósito
      * (`DEPOSIT`) salen de una cuenta de efectivo y no pueden llevarse más de lo que hay en ella.
      */
     kind: z.enum(TRANSFER_KINDS).optional(),

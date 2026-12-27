@@ -10,7 +10,7 @@ import {
     diferenciaDeFondo,
 } from '../../src/pos-session/index.js';
 
-describe('motivos del cajón (E0 de historico/2026-11-efectivo)', () => {
+describe('motivos del cajón (E0 de H-021 (efectivo))', () => {
     it('cada motivo tiene etiqueta', () => {
         for (const m of POS_SESSION_CONSTANTS.CASH_MOVEMENT_REASONS) {
             expect(CASH_MOVEMENT_REASON_LABELS[m]).toBeTruthy();
@@ -42,7 +42,7 @@ describe('motivos del cajón (E0 de historico/2026-11-efectivo)', () => {
     });
 });
 
-describe('E2 de historico/2026-11-efectivo · el retiro dice a dónde va', () => {
+describe('E2 de H-021 (efectivo) · el retiro dice a dónde va', () => {
     const CAJA_FUERTE = 'aaaaaaaa-0000-4000-8000-000000000001';
     const PERSONA = 'aaaaaaaa-0000-4000-8000-000000000002';
     const base = { version: 1, type: 'CASH_OUT', reason: 'WITHDRAWAL', amount: 8000 };

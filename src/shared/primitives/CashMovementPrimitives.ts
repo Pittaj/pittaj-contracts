@@ -33,7 +33,7 @@ export interface CashMovementPrimitives {
    */
   readonly departmentId?: string | null;
   /**
-   * E2 de historico/2026-11-efectivo · La cuenta de Bancos del otro lado: a dónde fue un retiro (caja fuerte,
+   * E2 de H-021 (efectivo) · La cuenta de Bancos del otro lado: a dónde fue un retiro (caja fuerte,
    * caja chica, «en manos de») o de dónde vino el cambio. Nulo en lo demás y en el histórico.
    */
   readonly cashAccountId?: string | null;

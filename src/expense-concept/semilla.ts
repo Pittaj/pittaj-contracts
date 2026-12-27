@@ -51,7 +51,7 @@ const op = (code: string, name: string, ledgerAccountCode: string, o: Opciones =
 
 /**
  * Un concepto por cada cuenta de gasto elegible de la plantilla PyME (desvío E, docs
- * `historico/2026-12-gastos-que-guian.md`). Lo vigila `planDeCuentasYConceptos.test.ts` del backend:
+ * `H-024` (gastos que guían)). Lo vigila `planDeCuentasYConceptos.test.ts` del backend:
  * una cuenta elegible sin concepto, o un concepto que apunta a una cuenta interna, lo rompe.
  *
  * Los agrupadores del SAT que dan las cuentas son del Anexo 24 (DOF 2016-10-04).

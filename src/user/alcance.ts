@@ -10,7 +10,7 @@
  * marca por omisión.
  *
  * Lo filtran el dinero y los documentos; los catálogos (productos, proveedores, conceptos) no.
- * Ver `historico/2026-10-empresas-y-lineas.md` (F7) en docs. El escritorio tiene la misma
+ * Ver `H-016` (empresas y líneas de negocio) (F7) en docs. El escritorio tiene la misma
  * regla en `Pittaj.Domain/Identity/Alcance.cs`.
  *
  * @module Contracts/User/Alcance

@@ -7,7 +7,7 @@ export * from '../shared/historial.js';
 
 /**
  * El carril de la ficha de producto: cifras de 30 días e historial de cambios por versión
- * (`docs/historico/2026-12-pantallas.md`).
+ * (`H-027`).
  *
  * Aquí vive lo que la web, la nube y —en F2— el escritorio tienen que calcular igual: la forma de
  * las respuestas, qué campos de un producto entran al historial (con su etiqueta y su grupo) y las

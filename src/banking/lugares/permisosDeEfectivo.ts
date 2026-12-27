@@ -1,5 +1,5 @@
 /**
- * @fileoverview Tanda 2 de historico/2026-11-efectivo: qué permiso pide cada acto del efectivo.
+ * @fileoverview Tanda 2 de H-021 (efectivo): qué permiso pide cada acto del efectivo.
  *
  * Hasta aquí recolectar, depositar y reponer pedían el permiso genérico de traspaso, y arquear, el gasto de caja
  * chica y el retiro del dueño, el de registrar un movimiento: quien podía pagar una factura desde el banco podía

@@ -1,5 +1,5 @@
 /**
- * @fileoverview (2.96.0) E5 de historico/2026-11-efectivo: los reportes del efectivo, como cuentas puras.
+ * @fileoverview (2.96.0) E5 de H-021 (efectivo): los reportes del efectivo, como cuentas puras.
  *
  * Todo se deriva de los movimientos de Bancos —nada se guarda— y cada reporte acepta una **fecha de
  * corte**. La nube y el escritorio llaman a la misma cuenta con los mismos datos (el escritorio la

@@ -1,5 +1,5 @@
 /**
- * El historial de cambios por versión de una entidad (historico/2026-12-pantallas, docs): qué campos de
+ * El historial de cambios por versión de una entidad (H-027, docs): qué campos de
  * cada entidad entran, cómo se comparan dos versiones y la forma de la respuesta.
  *
  * Es de todas las entidades del catálogo (2026-12-14, tanda 3). Antes vivía en `product/carril.ts`,

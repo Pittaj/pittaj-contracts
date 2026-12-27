@@ -4,7 +4,7 @@
  *
  * Nada del plan se edita en caliente: se **programa un cambio** que entra un día 1. Cada cambio es
  * un movimiento con quién, cuándo, desde cuándo entra y a cuántas cuentas afecta, y lo vigente sale
- * de esos movimientos (docs `historico/2026-09-cobro-por-operaciones.md` §G, maqueta aprobada el
+ * de esos movimientos (docs `H-013` (cobro por operaciones) §G, maqueta aprobada el
  * 2026-09-27).
  *
  * - Un cambio que **le cuesta más** al cliente (sube algo que paga o baja algo que recibe) entra un

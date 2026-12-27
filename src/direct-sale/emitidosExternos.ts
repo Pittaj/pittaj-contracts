@@ -17,7 +17,7 @@
  * Es puro y sin dependencias para que el escritorio use los mismos vectores el día que tenga su
  * propia carga (paridad de D1).
  *
- * Plan: docs `planes/despachos-y-solo-libros.md` (D1) y `historico/2026-10-solo-libros-y-regimen.md`.
+ * Plan: docs `P-008` (despachos y solo libros) (D1) y `H-017` (solo libros y lo que el régimen obliga).
  */
 import type { ComprobanteEmitido } from './cfdi.js';
 import type { DirectSaleLineInput } from './schemas.js';

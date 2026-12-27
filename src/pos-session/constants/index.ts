@@ -40,7 +40,7 @@ export const POS_SESSION_CONSTANTS = {
     'CORRECTION',       // Correccion manual
     'TIP',              // Propina
     'OTHER',            // Otro motivo
-    // E0 de historico/2026-11-efectivo (2026-11-15): cada entrada y salida dice qué fue.
+    // E0 de H-021 (efectivo) (2026-11-15): cada entrada y salida dice qué fue.
     'CHANGE_FUND',      // Entra cambio (morralla) al cajón
     'LAYAWAY_PAYMENT',  // Abono de un apartado: anticipo del cliente
     'SUPPLIER_PAYMENT', // Pago a proveedor desde el cajón
@@ -101,7 +101,7 @@ export const CASH_MOVEMENT_REASON_LABELS: Record<CashMovementReason, string> = {
 };
 
 /**
- * E2 de historico/2026-11-efectivo · Semillas de los ids de las patas en Bancos (la otra mitad de un movimiento
+ * E2 de H-021 (efectivo) · Semillas de los ids de las patas en Bancos (la otra mitad de un movimiento
  * del cajón). Se derivan con `deterministicUuidV4` (nube) e `IdDeterminista.DeSemilla` (escritorio):
  * la misma semilla da el mismo id, así que la pata que escribe el escritorio y la que escribiría la
  * nube son una sola.

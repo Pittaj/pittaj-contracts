@@ -1,5 +1,5 @@
 /**
- * @fileoverview E3 de historico/2026-11-efectivo: recolectar, depositar y saber qué recolección cubre cada salida.
+ * @fileoverview E3 de H-021 (efectivo): recolectar, depositar y saber qué recolección cubre cada salida.
  *
  * **Una recolección y un depósito son traspasos**, no documentos nuevos: el dinero va de una cuenta
  * de efectivo a otra (caja fuerte → «en manos de») o de una de efectivo al banco, y Bancos ya sabe
@@ -110,7 +110,7 @@ export function asignarFifo(
   };
 }
 
-// ── E4 de historico/2026-11-efectivo: arqueo y caja chica ────────────────────────────────
+// ── E4 de H-021 (efectivo): arqueo y caja chica ────────────────────────────────
 
 const aCentavos = (n: number): number => Math.round(n * 100);
 

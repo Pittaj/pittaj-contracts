@@ -1,7 +1,7 @@
 import type { DocumentoEnlazado } from './historial.js';
 
 /**
- * Las cifras del carril de Cliente y Proveedor (tanda 5 de `docs/historico/2026-12-pantallas.md`).
+ * Las cifras del carril de Cliente y Proveedor (tanda 5 de `H-027` (las pantallas)).
  *
  * El carril enseña lo que la franja de la ficha no dice: cómo va **este mes contra el anterior**,
  * qué compra o qué le compramos, y lo que está pendiente (por pagar, por llegar). La deuda y el
