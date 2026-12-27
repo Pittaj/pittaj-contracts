@@ -10,13 +10,14 @@ La documentación vive en el repo `Pittaj/docs` (se publica en docs.pittaj.com).
 Dónde está cada cosa: `estado.md` (cómo vamos y qué sigue), `sistema/<app>/` (cómo funciona cada
 app hoy), `planes/` (lo que falta construir), `ingenieria/` (cómo se trabaja), `negocio/` e
 `historico/` (lo ya decidido). **Quien termina una tanda actualiza `estado.md` y la página de su app
-en `sistema/`.**
+en `sistema/`, con su fecha `revisado:`.**
 
 **Cita los documentos por número, no por ruta**: fichas del histórico `H-0NN`, planes `P-0NN`,
 decisiones `ADR-0NN` — p. ej. «E3 de H-021 (efectivo)». La ruta cambia cuando se reorganiza; el
 número no. Se encuentra con `docs.pittaj.com/h/21` o con `grep -r 'id: H-021'` en docs.
 
-**Antes de empezar**, lee `docs/feed/` (últimos días). Es lo que evita el choque.
+**Antes de empezar**, lee en `docs/feed/` las entradas del mes en curso y el resumen del mes anterior
+(`feed/AAAA-MM/index.md`). Es lo que evita el choque.
 
 **Al terminar cada iteración**, crea **un archivo nuevo**:
 
