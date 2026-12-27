@@ -33,6 +33,11 @@ Publica lo que le sirve al de al lado, no lo que hiciste: **números y nombres q
 
 ## Reglas propias de este repo
 
+**Si tocas el catálogo de la suite (`src/suite/catalogo.ts`), regenera las tablas de docs en la misma tanda**: en `pittaj-docs`, `bun run
+sistema:generar` y sube lo que cambie. Las tablas de pantallas y de sync de `sistema/<app>/` salen de
+ahí, y el vigía semanal (`sistema-al-dia.yml`) falla si quedaron atrás. Un tipo de sync nuevo va
+también en `APP_DEL_TIPO` del script, o el generador se detiene y lo nombra.
+
 Este repo lo consumen backend y frontend por `file:`. Tras cambiarlo hay que **reinstalar** en el
 consumidor para que vea lo nuevo; si algo "no compila con lo que acabas de exportar", suele ser eso.
 
