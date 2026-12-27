@@ -6,7 +6,7 @@ const md5 = (s: string) => createHash('md5').update(s).digest('hex');
 const T = '11111111-1111-4111-8111-111111111111';
 const L = '22222222-2222-4222-8222-222222222222';
 
-describe('lugares de efectivo (E1 de plan-efectivo)', () => {
+describe('lugares de efectivo (E1 de historico/2026-11-efectivo)', () => {
     it('el id es md5(semilla) con forma de uuid, igual que md5(...)::uuid de Postgres', () => {
         // Valor fijo: el escritorio (IdDeLugarDeEfectivoTests) y la migración 0215 dan el mismo.
         expect(uuidDeMd5(md5(semillaDeCajaFuerte(T, L)))).toBe(uuidDeMd5(md5(`cash-safe:${T}:${L}`)));

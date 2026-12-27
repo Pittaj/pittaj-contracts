@@ -30,7 +30,7 @@
  * vende, y por eso ya no se le cobra.
  * - Va **en pesos**.
  *
- * Plan: docs `producto/plan-empresas-y-lineas-de-negocio.md`, «F3 en detalle». Gemela del
+ * Plan: docs `historico/2026-10-empresas-y-lineas.md`, «F3 en detalle». Gemela del
  * escritorio: `Pittaj.Domain/DirectSale/VentaSinCaja.cs` (mismos vectores).
  */
 import { importesDelRenglonDeVenta } from '../tax/importesDelRenglonDeVenta.js';

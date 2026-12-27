@@ -21,7 +21,7 @@
  *
  * `DESPACHO` llega con D6, la cuenta de despacho: ofrecerlo antes sería prometer algo que no existe.
  *
- * Plan: docs `producto/plan-despachos-y-solo-libros.md` § D4.
+ * Plan: docs `planes/despachos-y-solo-libros.md` § D4.
  */
 import type { Visibilidad } from './schemas/visibilidad.schema.js';
 import { claveDeModulo, type AppId } from './catalogo.js';

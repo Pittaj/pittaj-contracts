@@ -50,7 +50,7 @@ export const bankAccountSyncSchema = z.object({
     ledgerAccountCode: texto(20).nullish(),
     creditCard: tarjetaSchema.nullish(),
     /**
-     * E1 de plan-efectivo (2.92.0). Opcionales: un escritorio viejo no los manda y la nube
+     * E1 de historico/2026-11-efectivo (2.92.0). Opcionales: un escritorio viejo no los manda y la nube
      * conserva los que tenía. La caja fuerte y «en manos de» no cambian de rol desde fuera.
      */
     cashRole: z.enum(BANKING_CONSTANTS.CASH_ROLES).nullish(),
@@ -80,7 +80,7 @@ export const bankTransferSyncSchema = z.object({
     currency: z.string().length(3),
     date: fechaCivil,
     notes: texto(LIMITS.MAX_NOTES_LENGTH).nullish(),
-    /** E3 de plan-efectivo. Ausente = `TRANSFER` (lo que suba un escritorio viejo). */
+    /** E3 de historico/2026-11-efectivo. Ausente = `TRANSFER` (lo que suba un escritorio viejo). */
     kind: z.enum(['TRANSFER', 'COLLECTION', 'DEPOSIT', 'REPLENISHMENT']).nullish(),
     /** Tanda 4: la bolsa y la evidencia del traslado. */
     bagNumber: z.string().trim().max(40).nullish(),
@@ -150,7 +150,7 @@ export const bankTransactionSyncSchema = z.object({
 });
 
 /**
- * Tanda 5 de plan-efectivo: el arqueo de un lugar de efectivo como documento (`cash-count`). Inmutable: lo contado y lo
+ * Tanda 5 de historico/2026-11-efectivo: el arqueo de un lugar de efectivo como documento (`cash-count`). Inmutable: lo contado y lo
  * esperado en ese momento, con su desglose. La diferencia, si la hubo, es un `bank-transaction` aparte (su id viaja aquí).
  */
 export const cashCountSyncSchema = z.object({

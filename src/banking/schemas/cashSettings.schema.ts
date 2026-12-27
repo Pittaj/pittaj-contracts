@@ -1,5 +1,5 @@
 /**
- * @fileoverview (2.95.0) E4 de plan-efectivo: la configuración del efectivo de la cuenta.
+ * @fileoverview (2.95.0) E4 de historico/2026-11-efectivo: la configuración del efectivo de la cuenta.
  * @module Contracts/Banking/Schemas/CashSettings
  *
  * Mismo canal que Inventario y Producción: claves `cash.<sección>.<campo>` de `tenant_settings`, que

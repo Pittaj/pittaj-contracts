@@ -52,7 +52,7 @@ export const supplierIdParamSchema = z.object({
  * Lo que se propone al comprarle **gasto** a este proveedor (F6.3): sucursal, concepto y línea.
  * Se aplica al capturar y al convertir un CFDI; en cada renglón se puede cambiar. La sucursal es
  * también la que enruta sus CFDI en el buzón (F7.3). `null` = sin omisión. Plan: docs
- * `producto/plan-empresas-y-lineas-de-negocio.md`.
+ * `historico/2026-10-empresas-y-lineas.md`.
  */
 const uuidONulo = (mensaje: string) =>
     z.preprocess((v) => (v === '' ? null : v), z.union([z.string().uuid(mensaje), z.null()])).optional();

@@ -3,7 +3,7 @@
  * @module Contracts/Accounting/Responses
  *
  * **Papel de trabajo que revisa tu contador, nunca una declaración.** Los supuestos de cada fecha
- * y su ley están en `apps/contabilidad.md` §10.1 (docs), marcados «por revisar con un contador».
+ * y su ley están en `sistema/contabilidad/app.md` §10.1 (docs), marcados «por revisar con un contador».
  *
  * Es de las dos plataformas (mandato de paridad): el cálculo vive en el servidor y devuelve datos
  * planos, así que el escritorio lo pinta igual que la web cuando llegue la F6.2.

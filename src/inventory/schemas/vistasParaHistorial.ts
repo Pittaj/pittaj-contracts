@@ -1,6 +1,6 @@
 /**
  * La forma en que la plantilla de etiquetas y el plan de conteo entran al historial (tanda C de
- * `producto/tipos-de-pantalla.md`, 2026-12-16).
+ * `ingenieria/tipos-de-pantalla.md`, 2026-12-16).
  *
  * El historial compara campo por campo y guarda cada valor como texto. Una lista (qué lleva la
  * etiqueta, qué días se cuenta) o un código (`CODE128`, `ABC`) se leería mal en el carril, así que

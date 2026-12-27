@@ -1,5 +1,5 @@
 /**
- * @fileoverview Los lugares de efectivo (E1 de plan-efectivo): cómo se llaman y qué id tienen.
+ * @fileoverview Los lugares de efectivo (E1 de historico/2026-11-efectivo): cómo se llaman y qué id tienen.
  *
  * La caja fuerte de una sucursal y el efectivo «en manos de» una persona los crea el sistema, y
  * pueden nacer en dos lados: en la nube (al dar de alta la sucursal, al recoger) y en el escritorio

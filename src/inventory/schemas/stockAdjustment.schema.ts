@@ -4,7 +4,7 @@
  *
  * ── Por qué un documento y no «poner la existencia en 8» ──
  *
- * El mandato de paridad (§4, `arquitectura/paridad-de-plataformas.md`): **ninguna operación
+ * El mandato de paridad (§4, `ingenieria/paridad-de-plataformas.md`): **ninguna operación
  * escribe una cantidad; escribe un movimiento, y la cantidad se deriva**. Un ajuste es la lista de
  * movimientos de cuadre con su motivo, y un conteo físico es lo mismo con la diferencia calculada.
  * Así el conteo deja rastro en el kárdex en vez de pisar el dato, y dos plataformas pueden ajustar
