@@ -255,6 +255,12 @@ export const createProductSchema = z.object({
     /** Línea de negocio propia; gana a la de la categoría. */
     businessLineId: businessLineRefSchema,
     deviceId: z.string().optional(),
+    /**
+     * Estado con que nace. Ausente o DRAFT: borrador. Otro: la nube lo lleva con las reglas
+     * de cada transición (activar exige precio). El formulario de la web siempre lo mandaba y
+     * el esquema lo quitaba en silencio: nada salía de «Borrador» y la Caja solo ofrece activos.
+     */
+    status: productStatusEnum.optional(),
 });
 
 /**
@@ -319,6 +325,8 @@ export const updateProductSchema = z.object({
     categoryId: z.string().uuid().nullable().optional(),
     /** `undefined` = no cambia; `null` = quitarle la línea (hereda la de la categoría). */
     businessLineId: businessLineRefSchema,
+    /** Estado al que se lleva, con las reglas de cada transición. Ausente: no cambia. */
+    status: productStatusEnum.optional(),
 });
 
 /**
