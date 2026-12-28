@@ -94,6 +94,11 @@ export const addLineSchema = z.object({
 export const updateLineSchema = z.object({
   quantity: z.number().min(LIMITS.MIN_QUANTITY).max(LIMITS.MAX_QUANTITY).optional(),
   discountPercent: z.number().min(0).max(100).optional(),
+  /**
+   * Nuevo precio unitario (opcional). Lo manda quien cambió la cantidad y volvió a resolver el precio:
+   * la lista del cliente tiene escalones por volumen, y 150 piezas no cuestan lo que una.
+   */
+  unitPrice: z.number().min(0).max(LIMITS.MAX_UNIT_PRICE).optional(),
   version: z.number().int().min(0),
 });
 
