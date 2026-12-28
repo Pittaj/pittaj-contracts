@@ -118,6 +118,13 @@ export const BANKING_CONSTANTS = {
      * el del traspaso que lleva el capital a la cuenta `LOAN`: con él se ve el pago entero.
      */
     'LOAN_PAYMENT',
+    /**
+     * El depósito de un cobro a cliente con cuenta de banco (QA 2026-12-28): entra con la categoría
+     * «Transferencia» (103-04) y ya vinculado a su cobro. El id de origen es el del cobro. **Sí
+     * postea** al conciliar (banco contra la puente que cargó la póliza del cobro), como un depósito
+     * importado; cancelar el cobro lo anula o lo revierte.
+     */
+    'CUSTOMER_PAYMENT',
   ] as const,
 
   /** Tipo de contraparte de un movimiento. */
