@@ -41,6 +41,15 @@ export const registerCustomerPaymentSchema = z.object({
     sessionId: z.string().max(36).optional(),
     reference: z.string().max(100).optional(),
     notes: z.string().max(1000).optional(),
+    /**
+     * Cuenta de banco a la que entró el dinero (transferencia, tarjeta, cheque). Con ella el cobro
+     * escribe su depósito en Bancos —categoría «Transferencia», puente 103-04, origen
+     * `CUSTOMER_PAYMENT`— ya vinculado a este cobro, igual que el pago a proveedor escribe su salida.
+     * La póliza del cobro carga la puente y el depósito, al conciliarse, la cierra contra el banco:
+     * el peso entra una vez. Sin cuenta, el depósito llega con el estado de cuenta como antes.
+     * No aplica al efectivo, que entra al cajón.
+     */
+    bankAccountId: z.string().uuid().optional(),
     /** Cuándo pagó el cliente (ISO 8601). Si no viene, ahora. */
     occurredAt: z.string().datetime().optional(),
     /**

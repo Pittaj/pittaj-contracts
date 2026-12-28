@@ -75,3 +75,12 @@ export interface CustomerPaymentPrimitives {
     readonly cancelledReason: string | null;
     readonly applications: readonly CustomerPaymentApplicationPrimitives[];
 }
+
+/**
+ * Semilla del id del depósito en Bancos de un cobro con cuenta de banco. La misma en la nube y en
+ * el escritorio (`IdDeterminista.DeSemilla`): el cobro hecho en un equipo y su depósito suben por
+ * dos syncs distintos y no se duplican.
+ */
+export function semillaDelDepositoDelCobro(paymentId: string): string {
+    return `bank-transaction:customer-payment:${paymentId}`;
+}
