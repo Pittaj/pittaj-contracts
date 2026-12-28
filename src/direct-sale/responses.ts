@@ -67,6 +67,17 @@ export interface DirectSaleLineResponse {
     readonly businessLineId: string | null;
 }
 
+/** D3c′ · Una nota de crédito de la venta sin caja, sin su XML. */
+export interface DirectSaleCreditNoteResponse {
+    readonly id: string;
+    readonly uuid: string | null;
+    /** Con impuestos: lo que el cliente deja de deber. */
+    readonly amount: number;
+    /** Solo `STAMPED` baja el saldo. */
+    readonly status: 'PENDING' | 'STAMPED' | 'FAILED' | 'CANCELLED';
+    readonly stampedAt: string | null;
+}
+
 export interface DirectSaleResponse {
     readonly id: string;
     /** `VSC-000001`. */
@@ -98,8 +109,14 @@ export interface DirectSaleResponse {
     readonly total: number;
     /** Cobrado por cobros vigentes. Derivado, nunca guardado. */
     readonly paid: number;
-    /** Lo que se debe: `total − paid` (0 si está cancelada). */
+    /** Lo que se debe: `total − paid − Σ notas timbradas` (0 si está cancelada). */
     readonly balance: number;
+    /**
+     * D3c′ (P-008) · Sus notas de crédito (bonificación o descuento), timbradas o canceladas. Son
+     * movimientos: el escritorio las guarda y deriva de ellas lo acreditado para su saldo local,
+     * igual que deriva lo cobrado de los cobros. Opcional: una nube anterior no lo manda.
+     */
+    readonly creditNotes?: readonly DirectSaleCreditNoteResponse[];
     readonly lines: readonly DirectSaleLineResponse[];
     readonly createdBy: string | null;
     readonly createdAt: string;
