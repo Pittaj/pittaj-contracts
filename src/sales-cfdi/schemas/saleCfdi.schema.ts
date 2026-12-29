@@ -40,8 +40,24 @@ const UUID_SAT = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$
 export const SALE_CFDI_STATUSES = ['PENDING', 'STAMPED', 'FAILED', 'CANCELLED'] as const;
 export type SaleCfdiStatusValue = (typeof SALE_CFDI_STATUSES)[number];
 
-/** Qué documento del TPV originó el comprobante. */
-export const FISCAL_SOURCE_TYPES = ['SALE', 'RETURN', 'GLOBAL', 'PAYMENT'] as const;
+/**
+ * Qué documento originó el comprobante.
+ *
+ * `DIRECT_SALE` (venta sin caja), `BONIFICATION` (nota de bonificación o descuento), `ADVANCE`
+ * (anticipo de un apartado) y `ADVANCE_APPLIED` (el egreso que aplica los anticipos a la factura)
+ * entraron el 2026-12-29. Ya se timbraban, pero ni «Facturas emitidas» ni el libro fiscal los
+ * enseñaban, y el cruce con el SAT los acusaba de «solo en el SAT».
+ */
+export const FISCAL_SOURCE_TYPES = [
+    'SALE',
+    'RETURN',
+    'GLOBAL',
+    'PAYMENT',
+    'DIRECT_SALE',
+    'BONIFICATION',
+    'ADVANCE',
+    'ADVANCE_APPLIED',
+] as const;
 export type FiscalSourceTypeValue = (typeof FISCAL_SOURCE_TYPES)[number];
 
 /** RFC genérico del público en general (`c_RFC`). Lo lleva toda factura global. */
