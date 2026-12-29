@@ -24,9 +24,10 @@ import { accesoWebSchema } from './accesoWeb.schema.js';
  * - Al menos 1 letra mayúscula
  * - Al menos 1 letra minúscula
  * - Al menos 1 número
- * - Al menos 1 símbolo especial
+ * - Cualquier símbolo vale y ninguno se exige: es la regla del registro y de la nube
+ *   (`PlainPassword`). Antes pedía un símbolo y solo aceptaba `@$!%*?&` (QA, 2026-12).
  */
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 /**
  * Regex para validar nombres (solo letras, espacios y guiones).
@@ -111,7 +112,7 @@ export const CreateUserSchema = z.object({
    * - Al menos 1 mayúscula
    * - Al menos 1 minúscula
    * - Al menos 1 número
-   * - Al menos 1 símbolo especial (@$!%*?&)
+   * - Cualquier símbolo vale; ninguno se exige
    */
   password: z
     .string()
@@ -119,8 +120,19 @@ export const CreateUserSchema = z.object({
     .max(100, 'La contraseña no puede exceder 100 caracteres')
     .regex(
       PASSWORD_REGEX,
-      'La contraseña debe contener al menos una mayúscula, una minúscula, un número y un símbolo especial'
-    ),
+      'La contraseña debe contener al menos una mayúscula, una minúscula y un número'
+    )
+    .optional(),
+
+  /**
+   * Darle acceso por correo en vez de inventarle la contraseña (QA 2026-12): la nube le manda el
+   * enlace para crear la suya (7 días) y responde `correoEnviado`. Con esto `password` y `acceso`
+   * sobran; sin esto, `password` es obligatoria.
+   */
+  invitar: z.boolean().optional(),
+
+  /** Solo para el texto del correo de la invitación: el nombre del rol con el que entra. */
+  rolParaElCorreo: z.string().trim().max(100).optional(),
 
   /**
    * Teléfono del usuario (opcional).
@@ -139,14 +151,14 @@ export const CreateUserSchema = z.object({
    * Usado para login (alternativa al email).
    * 
    * Validaciones:
-   * - Mínimo 3 caracteres
-   * - Máximo 30 caracteres
+   * - De 5 a 20 caracteres: los del dominio (`UserName`). Decía 3 a 30 y la nube rechazaba con un
+   *   400 lo que el formulario dejaba pasar.
    * - Solo letras, números, guiones y guiones bajos
    */
   username: z
     .string()
-    .min(3, 'El username debe tener al menos 3 caracteres')
-    .max(30, 'El username no puede exceder 30 caracteres')
+    .min(5, 'El usuario debe tener al menos 5 caracteres')
+    .max(20, 'El usuario no puede pasar de 20 caracteres')
     .regex(/^[a-zA-Z0-9_-]+$/, 'El username solo puede contener letras, números, guiones y guiones bajos')
     .trim()
     .optional(),
@@ -160,6 +172,9 @@ export const CreateUserSchema = z.object({
 
   /** Plan de Departamentos, D3: el área de la persona. Solo un dato: no limita lo que ve. */
   departmentId: z.string().uuid().nullable().optional(),
+}).refine((u) => u.invitar === true || Boolean(u.password), {
+  message: 'Escribe una contraseña o invítalo por correo',
+  path: ['password'],
 });
 
 /**

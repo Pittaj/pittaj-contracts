@@ -29,4 +29,10 @@ export interface CreateUserResponse {
    * ID único del usuario creado (UUID v4).
    */
   readonly id: string;
+
+  /**
+   * Solo si se pidió `invitar`: si salió el correo con el enlace para crear su contraseña. En
+   * `false` hay que decírselo a quien da de alta y ofrecer reenviarlo (`POST /api/users/:id/reenviar-invitacion`).
+   */
+  readonly correoEnviado?: boolean;
 }
