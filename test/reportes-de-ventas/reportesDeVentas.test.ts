@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+    FACTURAS_SIN_CAJA,
     armarVentasPorCajaYCajero,
     armarVentasPorCliente,
     agruparPorImpuesto,
@@ -178,5 +179,22 @@ describe('diasDelReporte', () => {
         expect(diasDelReporte('2026-02-30', '2026-03-01', '2026-12-24')).toBeNull();
         expect(diasDelReporte('2026-03-10', '2026-03-01', '2026-12-24')).toBeNull();
         expect(diasDelReporte('2026-03-01', '2026-03-01', '2026-12-24')).toEqual({ desde: '2026-03-01', hasta: '2026-03-01' });
+    });
+});
+
+describe('las ventas sin caja en «por caja»', () => {
+    it('salen en su propio renglón, aunque no traigan caja ni equipo', () => {
+        const r = armarVentasPorCajaYCajero({
+            desde: '2026-12-01',
+            hasta: '2026-12-31',
+            porCaja: [
+                { registerId: null, registerName: null, deviceId: null, sucursales: ['Centro'], tickets: 2, total: 100 },
+                { registerId: null, registerName: null, deviceId: null, sinCaja: true, sucursales: ['Centro'], tickets: 4, total: 900 },
+            ],
+            porCajero: [],
+        });
+        expect(r.porCaja.map((f) => f.caja)).toEqual([FACTURAS_SIN_CAJA, 'Sin caja identificada']);
+        expect(r.neto).toBe(1000);
+        expect(r.tickets).toBe(6);
     });
 });
