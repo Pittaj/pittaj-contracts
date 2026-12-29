@@ -109,8 +109,17 @@ export interface DirectSaleResponse {
     readonly total: number;
     /** Cobrado por cobros vigentes. Derivado, nunca guardado. */
     readonly paid: number;
-    /** Lo que se debe: `total − paid − Σ notas timbradas` (0 si está cancelada). */
+    /**
+     * Lo que se debe, la misma cuenta que la cartera: `total − paid − anticipoAplicado − Σ notas
+     * timbradas − lo devuelto a cuenta después de facturar` (0 si está cancelada).
+     */
     readonly balance: number;
+    /**
+     * Lo que el anticipo del pedido paga de esta factura (V6: de lo más viejo a lo más nuevo, sin pasar
+     * del importe de cada documento). No es un cobro —no hay nada que cancelar en Cobranza—, pero baja
+     * el saldo. Derivado al leer. Opcional: una nube anterior no lo manda.
+     */
+    readonly anticipoAplicado?: number;
     /**
      * D3c′ (P-008) · Sus notas de crédito (bonificación o descuento), timbradas o canceladas. Son
      * movimientos: el escritorio las guarda y deriva de ellas lo acreditado para su saldo local,
