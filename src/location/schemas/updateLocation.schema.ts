@@ -18,9 +18,10 @@ export const updateLocationSchema = z.object({
   // Alineado con CreateLocationSchema: country acepta el nombre completo (p.ej. "México"),
   // no solo código ISO-2 — antes min(2).max(2) rechazaba cualquier update con dirección.
   address: z.object({
-    street: z.string().min(5).max(200).trim(),
-    city: z.string().min(2).max(100).trim(),
-    state: z.string().min(2).max(100).trim(),
+    // Vacíos se permiten (sucursal sin dirección todavía); escritos, con su largo mínimo.
+    street: z.string().trim().max(200).refine((v) => v === '' || v.length >= 5, 'La calle debe tener al menos 5 caracteres').default(''),
+    city: z.string().trim().max(100).refine((v) => v === '' || v.length >= 2, 'La ciudad debe tener al menos 2 caracteres').default(''),
+    state: z.string().trim().max(100).refine((v) => v === '' || v.length >= 2, 'El estado debe tener al menos 2 caracteres').default(''),
     country: z.string().min(2).max(100).trim(),
     zipCode: z.string().max(20).trim().optional(),
     coordinates: z.object({

@@ -28,7 +28,8 @@ const LocationTypeEnum = z.enum(['BRANCH', 'WAREHOUSE', 'OFFICE', 'FACTORY']);
 /**
  * Schema Zod para dirección física.
  * 
- * Incluye campos obligatorios (street, city, state, country) y opcionales (zipCode, coordinates).
+ * Solo el país es obligatorio. Calle, ciudad y estado pueden ir vacíos (la sucursal que nace en el
+ * alta todavía no tiene dirección; QA 2026-12-29), pero si se escriben se validan.
  */
 const AddressSchema = z.object({
   /**
@@ -37,9 +38,10 @@ const AddressSchema = z.object({
    * @example "Av. Javier Prado 123"
    */
   street: z.string()
-    .min(5, 'La calle debe tener al menos 5 caracteres')
+    .trim()
     .max(200, 'La calle no puede exceder 200 caracteres')
-    .trim(),
+    .refine((v) => v === '' || v.length >= 5, 'La calle debe tener al menos 5 caracteres')
+    .default(''),
 
   /**
    * Ciudad.
@@ -47,9 +49,10 @@ const AddressSchema = z.object({
    * @example "Lima"
    */
   city: z.string()
-    .min(2, 'La ciudad debe tener al menos 2 caracteres')
+    .trim()
     .max(100, 'La ciudad no puede exceder 100 caracteres')
-    .trim(),
+    .refine((v) => v === '' || v.length >= 2, 'La ciudad debe tener al menos 2 caracteres')
+    .default(''),
 
   /**
    * Estado/provincia/departamento.
@@ -57,9 +60,10 @@ const AddressSchema = z.object({
    * @example "Lima"
    */
   state: z.string()
-    .min(2, 'El estado debe tener al menos 2 caracteres')
+    .trim()
     .max(100, 'El estado no puede exceder 100 caracteres')
-    .trim(),
+    .refine((v) => v === '' || v.length >= 2, 'El estado debe tener al menos 2 caracteres')
+    .default(''),
 
   /**
    * País.
