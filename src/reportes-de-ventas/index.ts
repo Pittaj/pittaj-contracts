@@ -7,8 +7,14 @@
  * (`Pittaj.Application/Reports/Queries`). La nube junta con SQL los grupos y aquí se arma lo demás
  * con las MISMAS reglas, para que las dos den la misma cifra:
  *
- * - **Lo vendido** son los tickets COMPLETADOS. Neto = lo cobrado (`total_amount`). Bruto = la suma
- *   de subtotales. Descuento = descuento de línea + promociones.
+ * - **Lo vendido** son los tickets COMPLETADOS **y las ventas sin caja EMITIDAS** (`VSC-…`, por su
+ *   fecha de emisión), la misma regla que el inicio de Ventas. Neto = el total de cada una. Bruto =
+ *   la suma de subtotales. Descuento = descuento de línea + promociones. Hasta el QA del
+ *   2026-12-29 solo contaban los tickets, y el reporte del mes decía una cuarta parte del inicio.
+ * - Una venta sin caja **nace a crédito**: en «por método» sale como `FACTURA_A_CREDITO` (lo que
+ *   se cobre después es de Pagos recibidos), y en «por caja» como un renglón `FACTURAS_SIN_CAJA`. «Por cajero» sigue siendo solo de la
+ *   caja: quien emite una factura no está cobrando en un turno.
+ *   Sus renglones sin producto (conceptos) salen en «por producto» por su descripción.
  * - **El periodo anterior** es el equivalente inmediato: si se pidió un mes entero, el mes anterior
  *   entero; si no, los mismos días justo antes (`PeriodMath.PreviousEquivalent`).
  * - **La variación** no se inventa: si el periodo anterior vendió 0, es `null`, no «+100 %».
@@ -301,6 +307,12 @@ export function armarVentasPorProducto(c: VentasPorProductoCrudo): VentasPorProd
 
 // ─── Por caja y cajero ──────────────────────────────────────────────────────────────────────
 
+/** «Por método»: lo que se vendió con una factura sin caja, que nace a crédito. */
+export const FACTURA_A_CREDITO = 'Factura a crédito';
+
+/** «Por caja»: el renglón de las ventas sin caja. */
+export const FACTURAS_SIN_CAJA = 'Facturas sin caja';
+
 const GUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
 /**
@@ -330,6 +342,8 @@ export interface VentasPorCajaYCajeroCrudo {
         registerId: string | null;
         registerName: string | null;
         deviceId: string | null;
+        /** El renglón de las ventas sin caja (`FACTURAS_SIN_CAJA`). */
+        sinCaja?: boolean;
         sucursales: readonly string[];
         tickets: number;
         total: number;
@@ -374,7 +388,7 @@ export function armarVentasPorCajaYCajero(c: VentasPorCajaYCajeroCrudo): VentasP
             .map((f) => {
                 const sucursales = [...new Set(f.sucursales.map((s) => s?.trim() || '—'))];
                 return {
-                    caja: nombreDeLaCaja(f.registerId, f.registerName, f.deviceId),
+                    caja: f.sinCaja ? FACTURAS_SIN_CAJA : nombreDeLaCaja(f.registerId, f.registerName, f.deviceId),
                     sucursal: sucursales.length === 0 ? '—' : sucursales.join(', '),
                     tickets: f.tickets,
                     total: dinero(f.total),
