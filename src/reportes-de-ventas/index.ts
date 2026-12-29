@@ -264,9 +264,14 @@ export interface VentasPorProducto {
     readonly importe: number;
     readonly ingreso: number;
     readonly costo: number;
+    /** De los productos con costo: la utilidad y el margen del total se miden solo con ellos. */
     readonly utilidad: number;
     readonly margen: number;
     readonly hayCostos: boolean;
+    /** Ingreso sin impuesto de los productos con costo: la base de la utilidad y el margen. */
+    readonly ingresoConCosto: number;
+    /** Cuántos productos vendidos no tienen costo y quedan fuera de la utilidad y el margen. */
+    readonly sinCosto: number;
 }
 
 const margen = (utilidad: number, ingreso: number) => (ingreso > 0 ? unDecimal((utilidad / ingreso) * 100) : 0);
@@ -291,6 +296,10 @@ export function armarVentasPorProducto(c: VentasPorProductoCrudo): VentasPorProd
         .sort((a, b) => b.importe - a.importe);
     const ingreso = c.filas.reduce((s, f) => s + f.ingreso, 0);
     const costo = c.filas.reduce((s, f) => s + f.costo, 0);
+    // Un producto sin costo (un servicio, uno vendido sin existencia) no deja «todo de utilidad»:
+    // no se sabe cuánto deja. Sumarlo al total inflaba el margen; se queda fuera y se avisa.
+    const conCosto = c.filas.filter((f) => f.costo > 0);
+    const ingresoConCosto = conCosto.reduce((s, f) => s + f.ingreso, 0);
     return {
         desde: c.desde,
         hasta: c.hasta,
@@ -299,9 +308,11 @@ export function armarVentasPorProducto(c: VentasPorProductoCrudo): VentasPorProd
         importe: dinero(c.filas.reduce((s, f) => s + f.importe, 0)),
         ingreso: dinero(ingreso),
         costo: dinero(costo),
-        utilidad: dinero(ingreso - costo),
-        margen: margen(ingreso - costo, ingreso),
-        hayCostos: filas.some((f) => f.tieneCosto),
+        utilidad: dinero(ingresoConCosto - costo),
+        margen: margen(ingresoConCosto - costo, ingresoConCosto),
+        hayCostos: conCosto.length > 0,
+        ingresoConCosto: dinero(ingresoConCosto),
+        sinCosto: c.filas.length - conCosto.length,
     };
 }
 
