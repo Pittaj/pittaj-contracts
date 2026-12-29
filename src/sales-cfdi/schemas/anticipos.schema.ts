@@ -62,6 +62,12 @@ export interface AnticiposDelApartadoResponse {
     }>;
     /** El Egreso de aplicación, cuando la venta ya se facturó. */
     readonly aplicacion: CfdiDeAnticipoResponse | null;
+    /**
+     * Folio de una factura ya timbrada del apartado o del pedido (la primera, si hay varias).
+     * Con ella, un anticipo que aún no se facturó ya no se factura: esa factura se timbró sin
+     * relacionarlo, y su dinero quedó como pago de ella. Facturarlo duplicaría el ingreso.
+     */
+    readonly facturaTimbrada?: string | null;
 }
 
 export interface StampAnticipoResult {
