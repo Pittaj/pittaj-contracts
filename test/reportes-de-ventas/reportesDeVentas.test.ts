@@ -130,9 +130,25 @@ describe('armarVentasPorProducto', () => {
         expect(r.filas[0]!.producto).toBe('Pan');
         expect(r.filas[1]!.margen).toBe(60);
         expect(r.filas[0]!.tieneCosto).toBe(false);
-        expect(r.utilidad).toBe(360);
-        expect(r.margen).toBe(90);
+        // El pan, sin costo, no entra a la utilidad ni al margen del total: no se sabe cuánto deja.
+        expect(r.ingreso).toBe(400);
+        expect(r.ingresoConCosto).toBe(100);
+        expect(r.utilidad).toBe(60);
+        expect(r.margen).toBe(60);
+        expect(r.sinCosto).toBe(1);
         expect(r.hayCostos).toBe(true);
+    });
+
+    it('sin ningún costo, la utilidad y el margen del total son cero y todos quedan fuera', () => {
+        const r = armarVentasPorProducto({
+            desde: '2026-12-01',
+            hasta: '2026-12-31',
+            filas: [{ productoId: 'b', nombre: 'Pan', codigo: null, cantidad: 3, importe: 300, ingreso: 300, costo: 0 }],
+        });
+        expect(r.hayCostos).toBe(false);
+        expect(r.utilidad).toBe(0);
+        expect(r.margen).toBe(0);
+        expect(r.sinCosto).toBe(1);
     });
 });
 
