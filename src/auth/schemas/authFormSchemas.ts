@@ -8,6 +8,7 @@
  */
 
 import { z } from 'zod';
+import { contrasenaNuevaSchema } from '../../shared/contrasena.js';
 
 /** Schema de formulario de login (pre-hash). */
 export const loginFormSchema = z.object({
@@ -21,7 +22,7 @@ export const registerFormSchema = z
     .object({
         fullName: z.string().min(2, 'Ingresa tu nombre completo'),
         email: z.string().email('Email inválido'),
-        password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
+        password: contrasenaNuevaSchema,
         confirmPassword: z.string(),
         acceptTerms: z.boolean().refine((v) => v, 'Debes aceptar los términos'),
     })
@@ -34,7 +35,7 @@ export type RegisterFormData = z.infer<typeof registerFormSchema>;
 /** Schema de formulario de restablecimiento de contraseña (pre-hash). */
 export const resetPasswordFormSchema = z
     .object({
-        password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
+        password: contrasenaNuevaSchema,
         confirmPassword: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {
@@ -47,7 +48,7 @@ export type ResetPasswordFormData = z.infer<typeof resetPasswordFormSchema>;
 export const changePasswordFormSchema = z
     .object({
         currentPassword: z.string().min(1, 'Ingresa tu contraseña actual'),
-        newPassword: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
+        newPassword: contrasenaNuevaSchema,
         confirmNewPassword: z.string(),
     })
     .refine((data) => data.newPassword === data.confirmNewPassword, {
@@ -59,7 +60,7 @@ export type ChangePasswordFormData = z.infer<typeof changePasswordFormSchema>;
 /** Schema de formulario de cambio obligatorio de contraseña en primer login (pre-hash). */
 export const forceChangePasswordFormSchema = z
     .object({
-        newPassword: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
+        newPassword: contrasenaNuevaSchema,
         confirmNewPassword: z.string(),
     })
     .refine((data) => data.newPassword === data.confirmNewPassword, {

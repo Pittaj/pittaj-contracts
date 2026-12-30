@@ -14,20 +14,9 @@
  */
 
 import { z } from 'zod';
+import { contrasenaNuevaSchema } from '../../shared/contrasena.js';
 import { accesoWebSchema } from './accesoWeb.schema.js';
 
-/**
- * Regex para validar password fuerte.
- * 
- * Requisitos:
- * - Mínimo 8 caracteres
- * - Al menos 1 letra mayúscula
- * - Al menos 1 letra minúscula
- * - Al menos 1 número
- * - Cualquier símbolo vale y ninguno se exige: es la regla del registro y de la nube
- *   (`PlainPassword`). Antes pedía un símbolo y solo aceptaba `@$!%*?&` (QA, 2026-12).
- */
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 /**
  * Regex para validar nombres (solo letras, espacios y guiones).
@@ -114,14 +103,7 @@ export const CreateUserSchema = z.object({
    * - Al menos 1 número
    * - Cualquier símbolo vale; ninguno se exige
    */
-  password: z
-    .string()
-    .min(8, 'La contraseña debe tener al menos 8 caracteres')
-    .max(100, 'La contraseña no puede exceder 100 caracteres')
-    .regex(
-      PASSWORD_REGEX,
-      'La contraseña debe contener al menos una mayúscula, una minúscula y un número'
-    )
+  password: contrasenaNuevaSchema
     .optional(),
 
   /**

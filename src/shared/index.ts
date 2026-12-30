@@ -9,3 +9,4 @@ export * from './cifrasDelCarril.js';
 export * from './reportes.js';
 export * from './documentoDeClaves.js';
 export * from './mensajesDeError.js';
+export * from './contrasena.js';
