@@ -200,8 +200,17 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
         ruta: 'reportes/por-proveedor',
     }));
 
-    // ── Lo más reciente: lo que cambió de precio ──
-    const movimientos: MovimientoDePortada[] = o.cambiosDePrecio.slice(0, 5).map((p) => ({
+    // ── Lo más reciente: las compras que llegaron y lo que cambió de precio, lo más nuevo arriba ──
+    const compras: MovimientoDePortada[] = (o.recientes ?? []).map((c) => ({
+        id: `compra-${c.purchaseId}`,
+        cuando: c.fecha,
+        etiqueta: 'Compra',
+        tono: 'sale',
+        texto: c.supplierName ? `${c.folio} · ${c.supplierName}` : c.folio,
+        importe: -c.total,
+        ruta: `ordenes/${c.purchaseId}`,
+    }));
+    const precios: MovimientoDePortada[] = o.cambiosDePrecio.slice(0, 5).map((p) => ({
         id: `${p.productId}-${p.supplierId}`,
         cuando: p.fecha,
         etiqueta: p.variacion >= 0 ? `Subió ${Math.round(p.variacion)}%` : `Bajó ${Math.round(-p.variacion)}%`,
@@ -211,6 +220,7 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
         importe: p.costoActual,
         ruta: 'reportes/por-producto',
     }));
+    const movimientos = [...compras, ...precios].sort((a, b) => b.cuando.localeCompare(a.cuando)).slice(0, 5);
 
     return {
         contexto,

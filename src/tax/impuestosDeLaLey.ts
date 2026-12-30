@@ -157,6 +157,40 @@ export function impuestoDeLaLey(clave: string): ImpuestoDeLaLey | undefined {
     return IMPUESTOS_DE_LA_LEY.find((i) => i.clave === clave);
 }
 
+/** Lo mínimo para nombrar y ordenar un impuesto del negocio en una lista para elegir. */
+export interface ImpuestoParaElegir {
+    readonly name: string;
+    readonly clave?: string | null;
+}
+
+/**
+ * T2 de P-011 · El nombre que se ve al elegir: el de la ley si el impuesto es de la ley («IVA tasa 0 %»,
+ * «Exento de IVA»), y el suyo si es especial. El nombre guardado no cambia: las computadoras viejas
+ * adoptan por nombre (`NOMBRE_HEREDADO` de la nube). Espejo: `ImpuestosDeLaLey.NombreParaElegir`.
+ */
+export function nombreParaElegir(t: ImpuestoParaElegir): string {
+    return (t.clave ? impuestoDeLaLey(t.clave)?.nombre : undefined) ?? t.name;
+}
+
+/** Orden de uso: IVA 16 %, 8 % de frontera, tasa 0, exento, no objeto, y luego los IEPS como en la ley. */
+const PRIMEROS: readonly string[] = ['iva.16', 'iva.8.frontera', 'iva.0', 'iva.exento', 'no-objeto'];
+
+/**
+ * T2 de P-011 · Ordena por uso, no por abecedario: los de la ley primero (los del IVA en el orden en
+ * que más se usan, los demás como vienen en la ley) y los especiales al final, por nombre.
+ * Espejo: `ImpuestosDeLaLey.OrdenarParaElegir`.
+ */
+export function ordenarParaElegir<T extends ImpuestoParaElegir>(impuestos: readonly T[]): T[] {
+    const lugar = (t: T): number => {
+        if (!t.clave) return Number.MAX_SAFE_INTEGER;
+        const p = PRIMEROS.indexOf(t.clave);
+        if (p >= 0) return p;
+        const l = IMPUESTOS_DE_LA_LEY.findIndex((i) => i.clave === t.clave);
+        return l >= 0 ? PRIMEROS.length + l : Number.MAX_SAFE_INTEGER;
+    };
+    return [...impuestos].sort((a, b) => lugar(a) - lugar(b) || nombreParaElegir(a).localeCompare(nombreParaElegir(b), 'es'));
+}
+
 /**
  * IM-3 · El id de un impuesto de la ley en un negocio. La web y cada computadora lo calculan igual,
  * así que «IVA 16 %» no puede llegar dos veces al sync. Espejo: `ImpuestosDeLaLey.IdEn`.

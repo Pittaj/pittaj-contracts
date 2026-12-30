@@ -129,6 +129,13 @@ describe('portada de Compras', () => {
         ]);
     });
 
+    it('T2 de P-011 · lo reciente mezcla las compras que llegaron con los cambios de precio, lo nuevo arriba', () => {
+        const recientes = [{ purchaseId: 'c1', folio: 'C-00001', supplierName: 'Truper', total: 3894.7, fecha: '2026-11-29T19:59:00Z' }];
+        const p = armarPortadaDeCompras({ ...panorama, recientes }, 11, 2026, ahora);
+        expect(p.reciente!.movimientos[0]).toMatchObject({ etiqueta: 'Compra', tono: 'sale', texto: 'C-00001 · Truper', importe: -3894.7, ruta: 'ordenes/c1' });
+        expect(p.reciente!.movimientos).toHaveLength(2);
+    });
+
     it('C3d · con órdenes: las atrasadas avisan primero y «por llegar» va en lo comprometido', () => {
         const p = armarPortadaDeCompras({ ...panorama, ordenes: { porLlegar: 3, atrasadas: 2 } }, 11, 2026, ahora);
         expect(p.atencion[0]).toMatchObject({ id: 'ordenes_atrasadas', gravedad: 'alta', accion: { ruta: 'ordenes-de-compra' } });
