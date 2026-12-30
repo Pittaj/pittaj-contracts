@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
     faltanDelPerfilFiscal,
+    mensajeDeEmisorIncompleto,
+    nombrarLoQueFalta,
     perfilFiscalDe,
     updateCompanySchema,
 } from '../../src/company/index.js';
@@ -28,5 +30,17 @@ describe('F2 · perfil fiscal de la empresa', () => {
         expect(updateCompanySchema.safeParse({ version: 1, taxRegime: null, expeditionZip: null }).success).toBe(true);
         expect(updateCompanySchema.safeParse({ version: 1, taxRegime: 'RESICO' }).success).toBe(false);
         expect(updateCompanySchema.safeParse({ version: 1, expeditionZip: '7200' }).success).toBe(false);
+    });
+
+    it('dice qué falta en palabras, no solo «faltan datos fiscales»', () => {
+        expect(nombrarLoQueFalta(['cp'])).toBe('el código postal');
+        expect(nombrarLoQueFalta(['razonSocial', 'cp'])).toBe('la razón social y el código postal');
+        expect(nombrarLoQueFalta(['rfc', 'razonSocial', 'regimen', 'cp'])).toBe('el RFC, la razón social, el régimen fiscal y el código postal');
+        expect(mensajeDeEmisorIncompleto('Ferretería El Tornillo', ['razonSocial'])).toBe(
+            'A Ferretería El Tornillo le falta la razón social. Captúrala en Fiscal › Emisión y sellos.',
+        );
+        expect(mensajeDeEmisorIncompleto(null, ['rfc', 'cp'])).toBe(
+            'A la empresa le faltan el RFC y el código postal. Captúralos en Fiscal › Emisión y sellos.',
+        );
     });
 });
