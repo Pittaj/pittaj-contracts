@@ -117,3 +117,19 @@ describe('IM-9 · un especial se valida contra lo que acepta el SAT', () => {
         expect(validarImpuestoEspecial({ kind: 'LOCAL', satFactor: 'Tasa', rate: 3 }).valido).toBe(false);
     });
 });
+
+describe('T2 de P-011 · nombrar y ordenar para elegir', () => {
+    it('los de la ley con su nombre de la ley, por uso; los especiales al final', async () => {
+        const { ordenarParaElegir, nombreParaElegir } = await import('../../src/tax/impuestosDeLaLey.js');
+        const guardados = [
+            { name: 'Exento', clave: 'iva.exento' },
+            { name: 'IVA 16%', clave: 'iva.16' },
+            { name: 'Mi tasa', clave: null },
+            { name: 'No objeto de impuesto', clave: 'no-objeto' },
+            { name: 'Tasa 0', clave: 'iva.0' },
+        ];
+        expect(ordenarParaElegir(guardados).map(nombreParaElegir)).toEqual([
+            'IVA 16 %', 'IVA tasa 0 %', 'Exento de IVA', 'No objeto de impuesto', 'Mi tasa',
+        ]);
+    });
+});

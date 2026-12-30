@@ -92,4 +92,22 @@ export interface ComprasOverviewResponse {
      * órdenes: la portada no las menciona.
      */
     readonly ordenes?: { readonly porLlegar: number; readonly atrasadas: number };
+
+    /**
+     * T2 de P-011 · Las últimas compras recibidas, la más nueva primero (hasta cinco). «Lo más
+     * reciente» solo enseñaba cambios de precio y decía «Nada todavía» con una compra de hace un
+     * minuto. Ausente = un servidor viejo: la portada sigue solo con los cambios de precio.
+     */
+    readonly recientes?: readonly CompraReciente[];
+}
+
+/** Una compra recibida, lo que «Lo más reciente» necesita. */
+export interface CompraReciente {
+    readonly purchaseId: string;
+    readonly folio: string;
+    readonly supplierName: string;
+    /** Con impuestos, en pesos. */
+    readonly total: number;
+    /** ISO: cuándo se recibió (o se registró, si no hay recepción). */
+    readonly fecha: string;
 }
