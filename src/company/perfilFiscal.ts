@@ -85,6 +85,39 @@ export function faltanDelPerfilFiscal(e: EmpresaConPerfil | null | undefined): C
     return faltan;
 }
 
+const NOMBRE_DEL_CAMPO: Record<CampoDelPerfilFiscal, string> = {
+    rfc: 'el RFC',
+    razonSocial: 'la razón social',
+    regimen: 'el régimen fiscal',
+    cp: 'el código postal',
+};
+
+/**
+ * Lo que falta, en palabras y en el orden del formulario: «el RFC y el código postal». Un aviso que
+ * solo dice «faltan datos fiscales» manda a buscar cuál (QA de stage, 2026-12-29). Gemelo en el
+ * escritorio: `PerfilFiscal.Nombrar`.
+ */
+export function nombrarLoQueFalta(faltan: readonly CampoDelPerfilFiscal[]): string {
+    const n = faltan.map((c) => NOMBRE_DEL_CAMPO[c]);
+    if (n.length <= 1) return n[0] ?? '';
+    return `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}`;
+}
+
+/** Dónde se capturan: Fiscal › Emisión y sellos, una ficha por empresa. */
+export const DONDE_SE_CAPTURA_EL_PERFIL = 'Fiscal › Emisión y sellos';
+
+/**
+ * Por qué no se puede timbrar a nombre de una empresa: «A Ferretería El Tornillo le falta la razón
+ * social. Captúrala en Fiscal › Emisión y sellos.» El mismo texto en todo bloqueo de timbrado.
+ */
+export function mensajeDeEmisorIncompleto(empresa: string | null | undefined, faltan: readonly CampoDelPerfilFiscal[]): string {
+    const quien = empresa?.trim() ? `A ${empresa.trim()}` : 'A la empresa';
+    if (faltan.length === 0) return `${quien} le faltan datos fiscales. Captúralos en ${DONDE_SE_CAPTURA_EL_PERFIL}.`;
+    const verbo = faltan.length === 1 ? 'le falta' : 'le faltan';
+    const pronombre = faltan.length === 1 ? (faltan[0] === 'rfc' || faltan[0] === 'regimen' || faltan[0] === 'cp' ? 'Captúralo' : 'Captúrala') : 'Captúralos';
+    return `${quien} ${verbo} ${nombrarLoQueFalta(faltan)}. ${pronombre} en ${DONDE_SE_CAPTURA_EL_PERFIL}.`;
+}
+
 /**
  * El perfil para timbrar, o `null` si falta algo: sin los cuatro datos el PAC no sella y el
  * timbre se perdería. RFC y razón social van en mayúsculas, como los pide el SAT (CFDI 4.0).
