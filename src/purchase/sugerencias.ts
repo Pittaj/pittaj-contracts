@@ -21,6 +21,16 @@ const clave8 = (c: string | null | undefined) => (c ?? '').trim();
 /** La clave genérica del SAT: no dice nada del producto. */
 export const CLAVE_GENERICA_SAT = '01010101';
 
+/**
+ * T3 de P-011 (punto 30) · ¿El producto va a facturar con la genérica? Vacía cuenta igual: es la
+ * que pone el CFDI cuando el producto no trae la suya. La ficha del producto lo avisa (web y
+ * escritorio, `Sugerencias.EsClaveGenerica`).
+ */
+export function esClaveGenerica(clave: string | null | undefined): boolean {
+    const c = clave8(clave);
+    return c.length === 0 || c === CLAVE_GENERICA_SAT;
+}
+
 /** ¿La clave es de un servicio? Segmentos 70 a 94 de UNSPSC (servicios); el 95 ya son terrenos y edificios. */
 export function esClaveDeServicio(clave: string | null | undefined): boolean {
     const c = clave8(clave);

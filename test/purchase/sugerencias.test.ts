@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
     conceptoSugeridoPorClave,
     esClaveDeServicio,
+    esClaveGenerica,
     naturalezaSugerida,
     tipoDeActivoSugerido,
 } from '../../src/purchase/sugerencias.js';
@@ -70,6 +71,13 @@ describe('naturalezaSugerida — el verbo principal del comprobante', () => {
     it('servicio mezclado con mercancía: compra', () => {
         expect(naturalezaSugerida([c('78102203', 'Flete'), c('50131700', 'Leche')])).toBe('COMPRA');
     });
+    it('esClaveGenerica: vacía o 01010101 (T3 de P-011)', () => {
+        expect(esClaveGenerica('')).toBe(true);
+        expect(esClaveGenerica(null)).toBe(true);
+        expect(esClaveGenerica(' 01010101 ')).toBe(true);
+        expect(esClaveGenerica('50161813')).toBe(false);
+    });
+
     it('esClaveDeServicio', () => {
         expect(esClaveDeServicio('84101700')).toBe(true);
         expect(esClaveDeServicio('50131700')).toBe(false);

@@ -12,14 +12,15 @@ import {
     serieDeCaja,
     serieDeTerminalWeb,
     serieDePuntoDeEmision,
+    codigoPropuestoDeSucursal,
     LARGO_MAXIMO_DE_SERIE,
 } from '../../src/document-series/serieDeFolios';
 
 describe('serie de folios de un punto de emisión', () => {
     it('la caja lleva sucursal y su número dentro de la sucursal', () => {
-        expect(serieDeCaja('S1', 1)).toBe('S1C1');
-        expect(serieDeCaja('S1', 2)).toBe('S1C2');
-        expect(serieDeCaja('S2', 1)).toBe('S2C1');
+        expect(serieDeCaja('S1', 1)).toBe('C1-S1');
+        expect(serieDeCaja('S1', 2)).toBe('C2-S1');
+        expect(serieDeCaja('S2', 1)).toBe('C1-S2');
     });
 
     it('🔴 dos tiendas distintas no pueden coincidir aunque numeren igual sus cajas', () => {
@@ -30,12 +31,12 @@ describe('serie de folios de un punto de emisión', () => {
     it('la terminal web no comparte serie con las cajas de su propia sucursal', () => {
         // Es la otra mitad del fallo: la web folia en el servidor y el escritorio sin red, así que
         // compartir contador entre los dos garantiza el choque.
-        expect(serieDeTerminalWeb('S1')).toBe('S1W1');
+        expect(serieDeTerminalWeb('S1')).toBe('W-S1');
         expect(serieDeTerminalWeb('S1')).not.toBe(serieDeCaja('S1', 1));
     });
 
     it('normaliza el código de la sucursal', () => {
-        expect(serieDeCaja(' s1 ', 3)).toBe('S1C3');
+        expect(serieDeCaja(' s1 ', 3)).toBe('C3-S1');
     });
 
     it('se niega a nombrar una serie sin sucursal', () => {
@@ -51,9 +52,26 @@ describe('serie de folios de un punto de emisión', () => {
 
     it('🔴 antes de truncar un nombre, se niega', () => {
         // Truncar convertiría dos series distintas en la misma, que es el fallo que esto evita.
-        expect(() => serieDePuntoDeEmision('ABCDE', 10000)).toThrow(/no cabe/);
+        expect(() => serieDePuntoDeEmision('ABCDE', 1000)).toThrow(/no cabe/);
 
-        // El caso justo en el borde sí pasa: 5 de sucursal + marca + 4 dígitos = 10.
-        expect(serieDeCaja('ABCDE', 1000)).toHaveLength(LARGO_MAXIMO_DE_SERIE);
+        // El caso justo en el borde sí pasa: marca + 3 dígitos + guion + 5 de sucursal = 10.
+        expect(serieDeCaja('ABCDE', 100)).toHaveLength(LARGO_MAXIMO_DE_SERIE);
+    });
+});
+
+describe('T3 de P-011 · el folio se lee', () => {
+    it('primero el punto de emisión y luego la sucursal, con guion', () => {
+        expect(`TKT-${serieDeTerminalWeb('MTZ')}-00001`).toBe('TKT-W-MTZ-00001');
+        expect(`TKT-${serieDeCaja('MTZ', 2)}-00007`).toBe('TKT-C2-MTZ-00007');
+        expect(serieDeTerminalWeb('MTZ', 2)).toBe('W2-MTZ');
+    });
+
+    it('propone un código corto y legible para la sucursal', () => {
+        expect(codigoPropuestoDeSucursal('Matriz')).toBe('MTR');
+        expect(codigoPropuestoDeSucursal('Sucursal Norte')).toBe('SN');
+        expect(codigoPropuestoDeSucursal('Plaza del Sol Centro')).toBe('PDS');
+        expect(codigoPropuestoDeSucursal('Ávila')).toBe('AVL');
+        expect(codigoPropuestoDeSucursal('Oeo')).toBe('OEO');
+        expect(codigoPropuestoDeSucursal('###')).toBe('S1');
     });
 });

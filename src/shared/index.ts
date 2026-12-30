@@ -10,3 +10,4 @@ export * from './reportes.js';
 export * from './documentoDeClaves.js';
 export * from './mensajesDeError.js';
 export * from './contrasena.js';
+export * from './rfcYRegimen.js';
