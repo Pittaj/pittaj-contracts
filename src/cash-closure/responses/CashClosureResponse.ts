@@ -27,6 +27,11 @@ export interface CashClosureResponse {
      * `null` en filas creadas en la nube o previas a la migración del campo.
      */
     readonly sequence: number | null;
+    /**
+     * Folio de la serie de la nube (`CLS-W000001`) del cierre que nació en la web; null si vino
+     * del escritorio. Serie por origen (ADR-018): los dos nunca dan el mismo folio.
+     */
+    readonly cloudSequence?: number | null;
     readonly openingFund: MoneyPrimitives;
     readonly paymentSummaries: CashClosurePaymentSummaryPrimitives[];
     /**
