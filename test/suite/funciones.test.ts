@@ -90,7 +90,7 @@ describe('Esencial', () => {
 
     it('deja lo del mostrador: vender, cobrar, existencias, compras y facturas; las órdenes de compra no', () => {
         expect(moduloVisible(v, 'compras', 'ordenes-de-compra')).toBe(false);
-        for (const k of ['caja/vender', 'caja/cierre', 'inventario/existencias', 'inventario/ajustes', 'compras/ordenes', 'compras/pagos/cxp', 'ventas/facturas', 'fiscal/emitidos', 'bancos/cuentas', 'org/usuarios']) {
+        for (const k of ['caja/vender', 'caja/cierre', 'inventario/existencias', 'inventario/ajustes', 'compras/compras', 'compras/pagos/cxp', 'ventas/facturas', 'fiscal/emitidos', 'bancos/cuentas', 'org/usuarios']) {
             const [app, ...r] = k.split('/');
             expect(moduloVisible(v, app!, r.join('/')), k).toBe(true);
         }

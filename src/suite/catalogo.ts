@@ -148,9 +148,9 @@ export const APPS_DE_LA_SUITE: readonly AppDeLaSuite[] = [
             { ruta: 'cotizaciones', nombre: 'Cotizaciones' },
             // plan-orden-de-compra-aparte: lo que se le pide al proveedor (la función «Pedir a proveedores»).
             { ruta: 'ordenes-de-compra', nombre: 'Órdenes de compra' },
-            // La compra y el gasto. La ruta se quedó en `ordenes` a propósito (2026-12-06): mudarla
-            // rompía los enlaces a `/compras/ordenes/:id`; lo que cambió es el nombre.
-            { ruta: 'ordenes', nombre: 'Compras' },
+            // La compra. Hasta el 2026-12-30 su ruta era `ordenes` (T2 de P-011): la URL decía «órdenes»
+            // y abría compras. La vieja se traduce con `RUTAS_QUE_CAMBIARON` y la web la redirige.
+            { ruta: 'compras', nombre: 'Compras' },
             { ruta: 'gastos', nombre: 'Gastos' },
             { ruta: 'recepciones', nombre: 'Recepciones' },
             { ruta: 'devoluciones', nombre: 'Devoluciones a Proveedor' },
@@ -305,3 +305,19 @@ export function appDeLaSuite(id: string): AppDeLaSuite | undefined {
 export const CLAVES_DE_MODULO: readonly string[] = APPS_DE_LA_SUITE.flatMap((a) =>
     a.modulos.map((m) => claveDeModulo(a.id, m.ruta)),
 );
+
+/**
+ * T2 de P-011 · Claves de módulo que cambiaron de nombre: vieja → nueva. Quien lea una clave guardada
+ * (visibilidad por empresa en la nube, su copia en cada computadora) la pasa por `claveVigente`, así
+ * un dato de antes no se tira ni reaparece un módulo que alguien ocultó. La migración 0275 de la nube
+ * reescribe lo guardado; esto cubre lo que llegue tarde (una caja sin red, una copia vieja).
+ * Espejo: `VisibilidadDeLaSuite.ClavesQueCambiaron` del escritorio.
+ */
+export const RUTAS_QUE_CAMBIARON: Readonly<Record<string, string>> = {
+    'compras/ordenes': 'compras/compras',
+};
+
+/** La clave como se llama hoy (la misma si no cambió). */
+export function claveVigente(clave: string): string {
+    return RUTAS_QUE_CAMBIARON[clave] ?? clave;
+}

@@ -54,7 +54,7 @@ export function redactarAlertaDeCompras(a: AlertaDeCompras): AvisoDePortada | nu
             return aviso(
                 `${plural(n, 'compra en borrador', 'compras en borrador')} no ${n === 1 ? 'ha' : 'han'} entrado al inventario${hace(a.dias)}.`,
                 'Ver compras',
-                'ordenes',
+                'compras',
             );
         case 'POR_PAGAR_PRONTO':
             return aviso(
@@ -74,7 +74,7 @@ export function redactarAlertaDeCompras(a: AlertaDeCompras): AvisoDePortada | nu
             return aviso(
                 `${plural(n, 'compra te cobra', 'compras te cobran')}${a.importe !== null ? ` ${dinero(a.importe)}` : ''} de mercancía que no ha llegado: espérala o pide nota de crédito.`,
                 'Ver compras',
-                'ordenes',
+                'compras',
             );
         case 'PETICIONES_SIN_ATENDER':
             return aviso(
@@ -113,7 +113,7 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
                 pasos: [
                     { texto: 'Da de alta tu primer proveedor', ruta: 'proveedores' },
                     { texto: 'Revisa tus productos y su costo', ruta: 'productos' },
-                    { texto: 'Registra tu primera compra', ruta: 'ordenes' },
+                    { texto: 'Registra tu primera compra', ruta: 'compras' },
                 ],
             },
             calculadaEn: ahora.toISOString(),
@@ -163,7 +163,7 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
             ].filter(Boolean).join(' · ') || 'nada pendiente de llegar',
             variacion: null,
             subirEsBueno: false,
-            enlace: o.ordenes ? { texto: 'Ver órdenes de compra', ruta: 'ordenes-de-compra' } : { texto: 'Ver compras', ruta: 'ordenes' },
+            enlace: o.ordenes ? { texto: 'Ver órdenes de compra', ruta: 'ordenes-de-compra' } : { texto: 'Ver compras', ruta: 'compras' },
         },
         {
             id: 'compras',
@@ -208,7 +208,7 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
         tono: 'sale',
         texto: c.supplierName ? `${c.folio} · ${c.supplierName}` : c.folio,
         importe: -c.total,
-        ruta: `ordenes/${c.purchaseId}`,
+        ruta: `compras/${c.purchaseId}`,
     }));
     const precios: MovimientoDePortada[] = o.cambiosDePrecio.slice(0, 5).map((p) => ({
         id: `${p.productId}-${p.supplierId}`,
@@ -235,10 +235,10 @@ export function armarPortadaDeCompras(o: ComprasOverviewResponse, mes: number, a
         reciente: { movimientos, verTodo: { texto: 'Ver compras por producto', ruta: 'reportes/por-producto' } },
         accesos: [
             { texto: 'Reabastecimiento', ruta: 'reabastecimiento' },
-            // C3a · `ordenes` es «Compras»; la orden vive en `ordenes-de-compra` (si la función está apagada,
+            // C3a · `compras` es «Compras»; la orden vive en `ordenes-de-compra` (si la función está apagada,
             // el acceso cae por la visibilidad del módulo, como los demás).
             ...(o.ordenes ? [{ texto: 'Órdenes de compra', ruta: 'ordenes-de-compra' }] : []),
-            { texto: 'Compras', ruta: 'ordenes' },
+            { texto: 'Compras', ruta: 'compras' },
             { texto: 'Recepciones', ruta: 'recepciones' },
             { texto: 'Buzón de CFDI', ruta: 'buzon-cfdi' },
         ],
