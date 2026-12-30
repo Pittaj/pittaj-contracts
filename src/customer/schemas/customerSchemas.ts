@@ -76,7 +76,12 @@ export const customerIdParamSchema = z.object({
 export const createCustomerSchema = z.object({
     id: z.string().uuid(),
     name: z.string().min(LIMITS.MIN_NAME_LENGTH).max(LIMITS.MAX_NAME_LENGTH),
-    code: z.string().min(1).max(LIMITS.MAX_CODE_LENGTH),
+    /**
+     * Opcional: sin código, la nube lo numera en su propia serie (`CLI-W00001`). El escritorio
+     * numera `CLI-00001` sin red; la `W` marca lo que numeró la nube, así los dos nunca dan el mismo
+     * código (ADR-018, serie por origen).
+     */
+    code: z.string().min(1).max(LIMITS.MAX_CODE_LENGTH).optional(),
     type: customerTypeEnum,
     email: z.string().email().max(LIMITS.MAX_EMAIL_LENGTH).nullable().optional(),
     phone: z.string().min(LIMITS.MIN_PHONE_LENGTH).max(LIMITS.MAX_PHONE_LENGTH).nullable().optional(),
