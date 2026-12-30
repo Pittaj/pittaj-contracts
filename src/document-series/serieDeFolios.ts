@@ -22,7 +22,7 @@
  *      registrar el equipo, que es el único momento que ya exige conexión.
  *
  * Dos partes únicas dan un nombre único sin que nadie tenga que coordinarse, y el folio sigue
- * diciendo de un vistazo de qué tienda y qué caja salió: `TKT-S1C2-00007`.
+ * diciendo de un vistazo de qué tienda y qué caja salió: `TKT-C2-S1-00007`.
  */
 
 /** Marca del punto de emisión dentro de la sucursal. */
@@ -52,7 +52,12 @@ export function serieDePuntoDeEmision(
         throw new Error('El ordinal del punto de emisión empieza en 1.');
     }
 
-    const nombre = `${sucursal}${marca}${ordinal}`;
+    // T3 de P-011 (2026-12-30, decidido por el dueño): primero el punto de emisión y luego la
+    // sucursal, con guion, para que se lea y se dicte: `TKT-W-MTZ-00001`, `TKT-C2-MTZ-00007`. La
+    // terminal web es una por sucursal y su ordinal 1 no se escribe. Las series ya creadas
+    // (`S1C2`, `WMATRI`) se quedan como están: sus folios ya se entregaron.
+    const punto = marca === MARCA_DE_WEB && ordinal === 1 ? marca : `${marca}${ordinal}`;
+    const nombre = `${punto}-${sucursal}`;
 
     // Un nombre truncado deja de ser único, que es justo lo que esto viene a evitar: mejor
     // negarse y que se vea, a emitir folios que chocan dentro de un mes.
@@ -66,12 +71,12 @@ export function serieDePuntoDeEmision(
     return nombre;
 }
 
-/** Serie de una caja de escritorio: `S1C2`. */
+/** Serie de una caja de escritorio: `C2-S1`. */
 export const serieDeCaja = (codigoDeSucursal: string, ordinal: number): string =>
     serieDePuntoDeEmision(codigoDeSucursal, ordinal, MARCA_DE_CAJA);
 
 /**
- * Serie de la terminal web de una sucursal: `S1W1`.
+ * Serie de la terminal web de una sucursal: `W-S1`.
  *
  * Una sola para toda la web de esa sucursal, y basta: sus folios se asignan en el servidor con
  * bloqueo optimista, así que tres cajeros web a la vez no pueden sacar el mismo número. Lo que no
@@ -82,3 +87,23 @@ export const serieDeTerminalWeb = (codigoDeSucursal: string, ordinal: number = 1
 
 /** Plantilla del folio. El año no entra: se quitó el reinicio anual (BUG-005/017). */
 export const FORMATO_DE_TICKET = 'TKT-{serie}-{folio:00000}';
+
+/**
+ * T3 de P-011 · Código corto que se propone para una sucursal cuando el alta no trae uno: hasta
+ * tres letras que se lean («Matriz» → `MTR`, «Sucursal Norte» → `SN`). Con varias palabras, sus
+ * iniciales; con una, la primera letra y las consonantes que le siguen. Se cambia después en
+ * Organización; lo que no puede es quedar vacío, porque la serie de folios sale de él.
+ */
+export function codigoPropuestoDeSucursal(nombre: string): string {
+    const limpio = (nombre ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+    const palabras = limpio.split(/[^A-Z0-9]+/).filter(Boolean);
+    if (palabras.length === 0) return 'S1';
+    if (palabras.length > 1) return palabras.map((p) => p[0]).join('').slice(0, 3);
+    const p = palabras[0]!;
+    const resto = p.slice(1).replace(/[AEIOU]/g, '');
+    const codigo = (p[0] + resto).slice(0, 3);
+    return codigo.length >= 2 ? codigo : p.slice(0, 3);
+}

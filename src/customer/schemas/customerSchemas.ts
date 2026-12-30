@@ -5,6 +5,7 @@
  */
 
 import { z } from 'zod';
+import { rfcOpcionalSchema } from '../../shared/rfcYRegimen.js';
 import { CUSTOMER_CONSTANTS } from '../constants/index.js';
 import { syncPushRequestSchema, syncPullRequestSchema } from '../../sync/index.js';
 import { comercialDelClienteSchema } from '../condicionesComerciales.js';
@@ -85,7 +86,8 @@ export const createCustomerSchema = z.object({
     type: customerTypeEnum,
     email: z.string().email().max(LIMITS.MAX_EMAIL_LENGTH).nullable().optional(),
     phone: z.string().min(LIMITS.MIN_PHONE_LENGTH).max(LIMITS.MAX_PHONE_LENGTH).nullable().optional(),
-    taxId: z.string().min(LIMITS.MIN_TAX_ID_LENGTH).max(LIMITS.MAX_TAX_ID_LENGTH).nullable().optional(),
+    /** T3 de P-011: con la forma del SAT, o el alta no pasa (antes «ABC123» se guardaba). */
+    taxId: rfcOpcionalSchema,
     fiscalProfile: customerFiscalProfileSchema.nullable().optional(),
     creditConfig: customerCreditConfigSchema.optional(),
     address: customerAddressSchema.nullable().optional(),
@@ -100,7 +102,8 @@ export const updateCustomerSchema = z.object({
     name: z.string().min(LIMITS.MIN_NAME_LENGTH).max(LIMITS.MAX_NAME_LENGTH).optional(),
     email: z.string().email().max(LIMITS.MAX_EMAIL_LENGTH).nullable().optional(),
     phone: z.string().min(LIMITS.MIN_PHONE_LENGTH).max(LIMITS.MAX_PHONE_LENGTH).nullable().optional(),
-    taxId: z.string().min(LIMITS.MIN_TAX_ID_LENGTH).max(LIMITS.MAX_TAX_ID_LENGTH).nullable().optional(),
+    /** T3 de P-011: con la forma del SAT, o el alta no pasa (antes «ABC123» se guardaba). */
+    taxId: rfcOpcionalSchema,
     fiscalProfile: customerFiscalProfileSchema.nullable().optional(),
     address: customerAddressSchema.nullable().optional(),
     creditConfig: customerCreditConfigSchema.optional(),

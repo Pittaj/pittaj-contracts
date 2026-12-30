@@ -10,6 +10,7 @@
  */
 
 import { z } from 'zod';
+import { rfcOpcionalSchema } from '../../shared/rfcYRegimen.js';
 import { SUPPLIER_CONSTANTS } from '../constants/index.js';
 import { syncPushRequestSchema, syncPullRequestSchema } from '../../sync/index.js';
 
@@ -75,12 +76,13 @@ export const createSupplierSchema = z.object({
     id: z.string().uuid(),
     name: z.string().min(LIMITS.MIN_NAME_LENGTH).max(LIMITS.MAX_NAME_LENGTH),
     /**
-     * Opcional desde 2026-09-21: sin código, la nube asigna el siguiente `PROV-NNNNN`, igual que
-     * el escritorio. Es lo que permite dar de alta al proveedor desde un CFDI con un clic (el
-     * emisor trae nombre y RFC, pero nadie va a inventar un código en medio de una conversión).
+     * Opcional desde 2026-09-21: sin código, la nube asigna el siguiente de su serie,
+     * `PROV-W00001` (ADR-018, serie por origen, como `CLI-W00001`); el escritorio numera
+     * `PROV-00001` sin red. Desde T3 de P-011 la web ya no lo pide: lo numera siempre la nube.
      */
     code: z.string().min(1).max(LIMITS.MAX_CODE_LENGTH).optional(),
-    taxId: z.string().min(LIMITS.MIN_TAX_ID_LENGTH).max(LIMITS.MAX_TAX_ID_LENGTH).nullable().optional(),
+    /** T3 de P-011: con la forma del SAT, o el alta no pasa (antes «ABC123» se guardaba). */
+    taxId: rfcOpcionalSchema,
     regimenFiscal: z.string().max(LIMITS.MAX_REGIMEN_FISCAL_LENGTH).nullable().optional(),
     email: z.string().email().max(LIMITS.MAX_EMAIL_LENGTH).nullable().optional(),
     phone: z.string().min(LIMITS.MIN_PHONE_LENGTH).max(LIMITS.MAX_PHONE_LENGTH).nullable().optional(),
@@ -96,7 +98,8 @@ export const createSupplierSchema = z.object({
 export const updateSupplierSchema = z.object({
     version: z.number().int().min(1),
     name: z.string().min(LIMITS.MIN_NAME_LENGTH).max(LIMITS.MAX_NAME_LENGTH).optional(),
-    taxId: z.string().min(LIMITS.MIN_TAX_ID_LENGTH).max(LIMITS.MAX_TAX_ID_LENGTH).nullable().optional(),
+    /** T3 de P-011: con la forma del SAT, o el alta no pasa (antes «ABC123» se guardaba). */
+    taxId: rfcOpcionalSchema,
     regimenFiscal: z.string().max(LIMITS.MAX_REGIMEN_FISCAL_LENGTH).nullable().optional(),
     email: z.string().email().max(LIMITS.MAX_EMAIL_LENGTH).nullable().optional(),
     phone: z.string().min(LIMITS.MIN_PHONE_LENGTH).max(LIMITS.MAX_PHONE_LENGTH).nullable().optional(),
