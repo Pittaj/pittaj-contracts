@@ -19,6 +19,8 @@
  * return ResponseBase.error('Validation failed', ['Name is too short']);
  */
 
+import { humanizarMensajeDeApi } from '../mensajesDeError.js';
+
 /**
  * Interfaz para respuestas de error con detalles.
  */
@@ -139,7 +141,7 @@ export class ResponseBase<T> {
    * Crea una respuesta de error de validación.
    * 
    * @param {ErrorDetail[] | string[]} errors - Errores de validación
-   * @param {string} [message='Error de validación'] - Mensaje principal
+   * @param {string} [message='Revisa los datos'] - Mensaje principal
    * @returns {ResponseBase<null>} Respuesta de error estructurada
    * 
    * @example
@@ -152,9 +154,18 @@ export class ResponseBase<T> {
    */
   public static validationError(
     errors: ErrorDetail[] | string[],
-    message = 'Error de validación'
+    message = 'Revisa los datos'
   ): ResponseBase<null> {
-    return ResponseBase.error(message, errors);
+    // Muchos controladores pasan aquí el `message` de zod tal cual («Required», «Expected number,
+    // received string»). Se traduce una vez aquí, y la web y el escritorio lo reciben legible.
+    const legibles =
+      typeof errors[0] === 'string'
+        ? (errors as string[]).map((m) => humanizarMensajeDeApi(m) ?? m)
+        : (errors as ErrorDetail[]).map((e) => ({
+            ...e,
+            message: humanizarMensajeDeApi(e.message, e.field) ?? e.message,
+          }));
+    return ResponseBase.error(humanizarMensajeDeApi(message) ?? message, legibles as ErrorDetail[] | string[]);
   }
 
   /**
