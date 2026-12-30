@@ -46,6 +46,13 @@ export interface PosTicketLinePrimitives extends SaleLineBasePrimitives {
   /** D7e · Objeto de impuesto forzado del producto al vender ('03' | '04' | '05'); null = automático. */
   readonly objetoImp?: string | null;
   /**
+   * Punto 33 de P-011 · La lista de precios de la que salió el precio del renglón, congelada al
+   * vender (id y nombre). Nula si el precio es el del producto, el de la lista general o uno
+   * manual. El ticket lo dice («Lista Mayoreo») para que el cliente sepa por qué ese precio.
+   */
+  readonly priceListId?: string | null;
+  readonly priceListName?: string | null;
+  /**
    * Línea de negocio estampada al confirmar el ticket (F1.7): producto → categoría → sucursal con
    * el catálogo de ese momento. Opcional: si no viene, la nube la estampa al guardar.
    */

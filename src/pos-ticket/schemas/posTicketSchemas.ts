@@ -53,6 +53,12 @@ export const addLineSchema = z.object({
   /** Factor de la unidad a la unidad base (>0, default 1). qty_base = quantity * unitFactor. */
   unitFactor: z.number().positive().max(LIMITS.MAX_QUANTITY).optional(),
   notes: z.string().max(200).nullable().optional(),
+  /**
+   * Punto 33 de P-011 · La lista que explica el precio (`listaQueExplicaElPrecio`). Al editar: si
+   * cambia el precio y no viene, la nube la borra (un precio manual no sale de ninguna lista).
+   */
+  priceListId: z.string().max(36).nullable().optional(),
+  priceListName: z.string().max(100).nullable().optional(),
   version: z.number().int().min(0),
 });
 
@@ -66,6 +72,12 @@ export const updateLineQuantitySchema = z.object({
   /** Cambio de unidad de venta (multi-UoM); el precio re-resuelto viaja en unitPrice. */
   unitName: z.string().max(50).nullable().optional(),
   unitFactor: z.number().positive().max(LIMITS.MAX_QUANTITY).optional(),
+  /**
+   * Punto 33 de P-011 · La lista que explica el precio (`listaQueExplicaElPrecio`). Al editar: si
+   * cambia el precio y no viene, la nube la borra (un precio manual no sale de ninguna lista).
+   */
+  priceListId: z.string().max(36).nullable().optional(),
+  priceListName: z.string().max(100).nullable().optional(),
   version: z.number().int().min(0),
 });
 
