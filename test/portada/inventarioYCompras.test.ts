@@ -132,7 +132,7 @@ describe('portada de Compras', () => {
     it('T2 de P-011 · lo reciente mezcla las compras que llegaron con los cambios de precio, lo nuevo arriba', () => {
         const recientes = [{ purchaseId: 'c1', folio: 'C-00001', supplierName: 'Truper', total: 3894.7, fecha: '2026-11-29T19:59:00Z' }];
         const p = armarPortadaDeCompras({ ...panorama, recientes }, 11, 2026, ahora);
-        expect(p.reciente!.movimientos[0]).toMatchObject({ etiqueta: 'Compra', tono: 'sale', texto: 'C-00001 · Truper', importe: -3894.7, ruta: 'ordenes/c1' });
+        expect(p.reciente!.movimientos[0]).toMatchObject({ etiqueta: 'Compra', tono: 'sale', texto: 'C-00001 · Truper', importe: -3894.7, ruta: 'compras/c1' });
         expect(p.reciente!.movimientos).toHaveLength(2);
     });
 
@@ -150,11 +150,11 @@ describe('portada de Compras', () => {
         const p = armarPortadaDeCompras(panorama, 11, 2026, ahora);
         expect(p.atencion.some((a) => a.id === 'ordenes_atrasadas')).toBe(false);
         expect(p.accesos.map((a) => a.ruta)).not.toContain('ordenes-de-compra');
-        expect(p.accesos.find((a) => a.ruta === 'ordenes')?.texto).toBe('Compras');
+        expect(p.accesos.find((a) => a.ruta === 'compras')?.texto).toBe('Compras');
     });
 
     it('sin proveedores: primeros pasos', () => {
         const p = armarPortadaDeCompras({ ...panorama, atencion: { ...panorama.atencion, proveedores: 0 } }, 11, 2026, ahora);
-        expect(p.primerosPasos!.pasos.map((x) => x.ruta)).toEqual(['proveedores', 'productos', 'ordenes']);
+        expect(p.primerosPasos!.pasos.map((x) => x.ruta)).toEqual(['proveedores', 'productos', 'compras']);
     });
 });

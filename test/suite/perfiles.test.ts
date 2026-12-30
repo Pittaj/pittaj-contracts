@@ -36,7 +36,7 @@ describe('D4 · perfiles de uso', () => {
         expect(moduloVisible(v, 'bancos', 'conciliacion')).toBe(true);
         expect(moduloVisible(v, 'ventas', 'facturas')).toBe(true);
         expect(moduloVisible(v, 'compras', 'buzon-cfdi')).toBe(true);
-        expect(moduloVisible(v, 'compras', 'ordenes')).toBe(false);
+        expect(moduloVisible(v, 'compras', 'compras')).toBe(false);
     });
 
     it('el perfil no enciende lo que la plataforma apagó', () => {
